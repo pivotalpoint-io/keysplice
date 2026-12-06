@@ -1,3 +1,5 @@
+<img src="docs/keysplice-mark.svg" alt="Keysplice" width="64" height="64">
+
 # keysplice-scan
 
 **keysplice-scan reads the TLS ports you list from the outside and tells you which ones use post-quantum key exchange today.** It needs no login, no model and no
