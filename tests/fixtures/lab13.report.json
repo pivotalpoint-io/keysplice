@@ -1,0 +1,3399 @@
+{
+ "tool": "keysplice-scan 0.3",
+ "read_at": "2026-12-06T11:20:00.504631+00:00",
+ "ended_at": "2026-12-06T11:20:00.504631+00:00",
+ "from": "recorded runs of a lab of stand-in systems",
+ "input": "13 lab cases (the evidence was recorded before the read-only list existed: some of its commands would not pass it now)",
+ "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+ "soon_days": 30,
+ "counts": {
+  "pq": 5,
+  "setting": 10,
+  "update": 8,
+  "cannot": 1,
+  "classical": 0,
+  "unread": 0
+ },
+ "counts_certificates": {
+  "expired": 0,
+  "soon": 0,
+  "stale": 0,
+  "manual": 13,
+  "unread": 0,
+  "auto": 0
+ },
+ "summary": "24 ports on 13 systems. 5 use post-quantum key exchange today. 10 need one setting. 8 need an update first. 1 cannot.",
+ "summary_certificates": "13 certificates on 24 ports. 13 have no renewal automation. A central tool that pushes certificates from another machine leaves nothing on the system for this tool to find. Check this list against your certificate tool's own.",
+ "systems": [
+  {
+   "name": "cups",
+   "address": "cups.lab.test",
+   "access": true,
+   "product": "cupsd",
+   "version": "2.4.18",
+   "ports": [
+    {
+     "port": 631,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "error:0A000126:SSL routines::unexpected eof while reading:../ssl/record/rec_layer_s3.c:698:"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect cups.lab.test:631 -servername cups.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect cups.lab.test:631 -servername cups.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:20:00.504631+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "e9333ce1b17a5077eee0474aeb3987348c74bb9796678b45f183aa9d4c728f29",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "cupsd 2.4.18",
+      "tls_library": "GnuTLS 3.8.13",
+      "blocked_by": "libgnutls30 3.8.13-1 (the TLS library cupsd 2.4.18 uses) is built without hybrid ML-KEM groups: no X25519MLKEM768, SecP256r1MLKEM768 or SecP384r1MLKEM1024 group names are in the library, and no liboqs or leancrypto library is installed.",
+      "fix": {
+       "kind": "release",
+       "part": "GnuTLS 3.8.13",
+       "release": "CUPS built on OpenSSL 3.5"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "ldd /usr/sbin/cupsd | grep -i -E \"tls|ssl|crypto\"; ldd /usr/lib/aarch64-linux-gnu/libcups.so.2 | grep -i -E \"tls|ssl|crypto\"; dpkg -l | grep -i -E \"gnutls|libssl|libcups|cups-daemon|leancrypto|libssl\" | awk \"{print \\$2, \\$3}\"; ls /etc/gnutls 2>&1; cat /etc/gnutls/config 2>&1 | head; grep -n -i \"ssl\\|encryption\" /etc/cups/cupsd.conf",
+        "lines": [
+         "\tlibk5crypto.so.3 => /usr/lib/aarch64-linux-gnu/libk5crypto.so.3 (0x0000ffff9b2a0000)",
+         "\tlibgnutls.so.30 => /usr/lib/aarch64-linux-gnu/libgnutls.so.30 (0x0000ffff9afd0000)",
+         "\tlibgnutls.so.30 => /usr/lib/aarch64-linux-gnu/libgnutls.so.30 (0x0000ffffb4f90000)",
+         "\tlibk5crypto.so.3 => /usr/lib/aarch64-linux-gnu/libk5crypto.so.3 (0x0000ffffb4b90000)",
+         "cups-daemon 2.4.18-1",
+         "libcups2t64:arm64 2.4.18-1",
+         "libcupsfilters1t64:arm64 1.28.17-7+b2",
+         "libcupsimage2t64:arm64 2.4.18-1",
+         "libcurl3t64-gnutls:arm64 8.21.0-2",
+         "libcurl4-gnutls:arm64 8.21.0-2",
+         "libgnutls30t64:arm64 3.8.13-1",
+         "libngtcp2-crypto-gnutls8:arm64 1.24.0-1",
+         "libssl3t64:arm64 3.6.3-1",
+         "ls: cannot access '/etc/gnutls': No such file or directory",
+         "cat: /etc/gnutls/config: No such file or directory",
+         "33:DefaultEncryption Required",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "cupsd",
+      "version": "2.4.18",
+      "takes": "Linked to GnuTLS 3.8.13. CUPS built on OpenSSL 3.5 can."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "haproxy",
+   "address": "haproxy.lab.test",
+   "access": true,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:16:08.424152+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "6d5bf59ff19da57701cf4b1a3a5134fc18b93c67abf6ce1768441c19763fa61d",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "haproxy-pinned",
+   "address": "haproxy.lab.test",
+   "access": true,
+   "product": "HAProxy",
+   "version": "3.0.32",
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:28:25.902812+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "bbb26e7abfa4860ed822c58cc8c53953b5c13b81b85392344b4c006f918b0839",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "HAProxy 3.0.32",
+      "tls_library": "OpenSSL 3.5.9",
+      "blocked_by": "A line in the global section lists only classical groups.",
+      "fix": {
+       "kind": "setting",
+       "file": "/usr/local/etc/haproxy/haproxy.cfg",
+       "now": "    ssl-default-bind-curves X25519:P-256:P-384",
+       "then": "    ssl-default-bind-curves X25519MLKEM768:X25519:P-256:P-384",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "grep -n -B1 -A1 curves /usr/local/etc/haproxy/haproxy.cfg; haproxy -vv | grep -i -E \"^Built with OpenSSL|OpenSSL library\"",
+        "lines": [
+         "3-    maxconn 2000",
+         "4:    ssl-default-bind-curves X25519:P-256:P-384",
+         "5-",
+         "Built with OpenSSL version : OpenSSL 3.5.9 29 Sep 2026",
+         "OpenSSL library supports TLS extensions : yes",
+         "OpenSSL library supports SNI : yes",
+         "OpenSSL library supports : TLSv1.0 TLSv1.1 TLSv1.2 TLSv1.3",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "HAProxy",
+      "version": "3.0.32",
+      "takes": "Change one line in haproxy.cfg. Reload."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "mailserver",
+   "address": "mail.lab.test",
+   "access": true,
+   "product": "Postfix",
+   "version": "3.10.13",
+   "ports": [
+    {
+     "port": 25,
+     "proto": "smtp",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T11:53:29.562671+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3ecfba9562f845d75ae3b38e0b34525f0ec4387f770f719bfff895691b04c20f",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "postconf -n | grep -i -E \"tls|curve|ffdhe|openssl\"; echo ---; postconf -d | grep -i -E \"eecdh|ffdhe|tls_ssl_options|tls_medium|tls_preempt\"; echo --- dovecot; doveconf -n 2>/dev/null | grep -i -E \"ssl\"; echo ---; postconf mail_version; ldd /usr/lib/postfix/sbin/smtpd 2>/dev/null | grep -i -E \"ssl|crypto\"; ls /etc/postfix/",
+        "lines": [
+         "smtp_tls_CApath = /etc/ssl/certs",
+         "smtp_tls_loglevel = 1",
+         "smtp_tls_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtp_tls_security_level = may",
+         "smtpd_tls_CApath = /etc/ssl/certs",
+         "smtpd_tls_chain_files = /etc/dms/tls/key /etc/dms/tls/cert",
+         "smtpd_tls_exclude_ciphers = aNULL, SEED, CAMELLIA, RSA+AES, SHA1",
+         "smtpd_tls_loglevel = 1",
+         "smtpd_tls_mandatory_ciphers = high",
+         "smtpd_tls_mandatory_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtpd_tls_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtpd_tls_security_level = may",
+         "tls_high_cipherlist = ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305",
+         "tls_preempt_cipherlist = yes",
+         "tls_ssl_options = NO_COMPRESSION, NO_RENEGOTIATION",
+         "---",
+         "smtpd_tls_eecdh_grade = auto",
+         "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+         "tls_eecdh_strong_curve = prime256v1",
+         "tls_eecdh_ultra_curve = secp384r1",
+         "tls_ffdhe_auto_groups = ffdhe2048 ffdhe3072",
+         "tls_medium_cipherlist = aNULL:-aNULL:HIGH:MEDIUM:!SEED:!IDEA:!3DES:!RC2:!RC4:!RC5:!kDH:!kECDH:!aDSS:!MD5:+RC4:@STRENGTH",
+         "tls_preempt_cipherlist = no",
+         "tls_ssl_options =",
+         "tlsproxy_tls_eecdh_grade = $smtpd_tls_eecdh_grade",
+         "--- dovecot",
+         "ssl = required",
+         "ssl_cipher_list = ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305",
+         "    ssl = yes",
+         "    ssl = yes"
+        ],
+        "lines_not_shown": 25
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 465,
+     "proto": "tls",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:53:29.617990+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3ecfba9562f845d75ae3b38e0b34525f0ec4387f770f719bfff895691b04c20f",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "postconf -n | grep -i -E \"tls|curve|ffdhe|openssl\"; echo ---; postconf -d | grep -i -E \"eecdh|ffdhe|tls_ssl_options|tls_medium|tls_preempt\"; echo --- dovecot; doveconf -n 2>/dev/null | grep -i -E \"ssl\"; echo ---; postconf mail_version; ldd /usr/lib/postfix/sbin/smtpd 2>/dev/null | grep -i -E \"ssl|crypto\"; ls /etc/postfix/",
+        "lines": [
+         "smtp_tls_CApath = /etc/ssl/certs",
+         "smtp_tls_loglevel = 1",
+         "smtp_tls_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtp_tls_security_level = may",
+         "smtpd_tls_CApath = /etc/ssl/certs",
+         "smtpd_tls_chain_files = /etc/dms/tls/key /etc/dms/tls/cert",
+         "smtpd_tls_exclude_ciphers = aNULL, SEED, CAMELLIA, RSA+AES, SHA1",
+         "smtpd_tls_loglevel = 1",
+         "smtpd_tls_mandatory_ciphers = high",
+         "smtpd_tls_mandatory_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtpd_tls_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtpd_tls_security_level = may",
+         "tls_high_cipherlist = ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305",
+         "tls_preempt_cipherlist = yes",
+         "tls_ssl_options = NO_COMPRESSION, NO_RENEGOTIATION",
+         "---",
+         "smtpd_tls_eecdh_grade = auto",
+         "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+         "tls_eecdh_strong_curve = prime256v1",
+         "tls_eecdh_ultra_curve = secp384r1",
+         "tls_ffdhe_auto_groups = ffdhe2048 ffdhe3072",
+         "tls_medium_cipherlist = aNULL:-aNULL:HIGH:MEDIUM:!SEED:!IDEA:!3DES:!RC2:!RC4:!RC5:!kDH:!kECDH:!aDSS:!MD5:+RC4:@STRENGTH",
+         "tls_preempt_cipherlist = no",
+         "tls_ssl_options =",
+         "tlsproxy_tls_eecdh_grade = $smtpd_tls_eecdh_grade",
+         "--- dovecot",
+         "ssl = required",
+         "ssl_cipher_list = ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305",
+         "    ssl = yes",
+         "    ssl = yes"
+        ],
+        "lines_not_shown": 25
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 587,
+     "proto": "smtp",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T11:53:29.660186+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3ecfba9562f845d75ae3b38e0b34525f0ec4387f770f719bfff895691b04c20f",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "postconf -n | grep -i -E \"tls|curve|ffdhe|openssl\"; echo ---; postconf -d | grep -i -E \"eecdh|ffdhe|tls_ssl_options|tls_medium|tls_preempt\"; echo --- dovecot; doveconf -n 2>/dev/null | grep -i -E \"ssl\"; echo ---; postconf mail_version; ldd /usr/lib/postfix/sbin/smtpd 2>/dev/null | grep -i -E \"ssl|crypto\"; ls /etc/postfix/",
+        "lines": [
+         "smtp_tls_CApath = /etc/ssl/certs",
+         "smtp_tls_loglevel = 1",
+         "smtp_tls_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtp_tls_security_level = may",
+         "smtpd_tls_CApath = /etc/ssl/certs",
+         "smtpd_tls_chain_files = /etc/dms/tls/key /etc/dms/tls/cert",
+         "smtpd_tls_exclude_ciphers = aNULL, SEED, CAMELLIA, RSA+AES, SHA1",
+         "smtpd_tls_loglevel = 1",
+         "smtpd_tls_mandatory_ciphers = high",
+         "smtpd_tls_mandatory_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtpd_tls_protocols = !SSLv2,!SSLv3,!TLSv1,!TLSv1.1",
+         "smtpd_tls_security_level = may",
+         "tls_high_cipherlist = ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305",
+         "tls_preempt_cipherlist = yes",
+         "tls_ssl_options = NO_COMPRESSION, NO_RENEGOTIATION",
+         "---",
+         "smtpd_tls_eecdh_grade = auto",
+         "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+         "tls_eecdh_strong_curve = prime256v1",
+         "tls_eecdh_ultra_curve = secp384r1",
+         "tls_ffdhe_auto_groups = ffdhe2048 ffdhe3072",
+         "tls_medium_cipherlist = aNULL:-aNULL:HIGH:MEDIUM:!SEED:!IDEA:!3DES:!RC2:!RC4:!RC5:!kDH:!kECDH:!aDSS:!MD5:+RC4:@STRENGTH",
+         "tls_preempt_cipherlist = no",
+         "tls_ssl_options =",
+         "tlsproxy_tls_eecdh_grade = $smtpd_tls_eecdh_grade",
+         "--- dovecot",
+         "ssl = required",
+         "ssl_cipher_list = ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305",
+         "    ssl = yes",
+         "    ssl = yes"
+        ],
+        "lines_not_shown": 25
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 143,
+     "proto": "imap",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls imap </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls imap </dev/null",
+      "read_at": "2026-12-06T11:53:29.706545+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3ecfba9562f845d75ae3b38e0b34525f0ec4387f770f719bfff895691b04c20f",
+     "diagnosis": null
+    },
+    {
+     "port": 993,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:53:29.767913+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3ecfba9562f845d75ae3b38e0b34525f0ec4387f770f719bfff895691b04c20f",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "mailserver-pinned",
+   "address": "mail.lab.test",
+   "access": true,
+   "product": "Postfix, Dovecot",
+   "version": "3.10.13, 2.4.1",
+   "ports": [
+    {
+     "port": 25,
+     "proto": "smtp",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T11:32:07.289264+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "d4666ee3232f525fb1c173dd89851d6dbfb0b5d632f867b4a2ffd6a8ee763b39",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "doveconf ssl_curve_list; ls /etc/dovecot/*.conf; grep -n \"local.conf\\|include\" /etc/dovecot/dovecot.conf | head",
+        "lines": [
+         "ssl_curve_list = X25519:prime256v1:secp384r1",
+         "/etc/dovecot/dovecot.conf",
+         "/etc/dovecot/local.conf",
+         "79:# Most of the actual configuration gets included below. The filenames are",
+         "82:!include conf.d/*.conf",
+         "84:# A config file can also tried to be included without giving an error if",
+         "86:!include_try local.conf",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 465,
+     "proto": "tls",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:32:07.343539+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "d4666ee3232f525fb1c173dd89851d6dbfb0b5d632f867b4a2ffd6a8ee763b39",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "doveconf ssl_curve_list; ls /etc/dovecot/*.conf; grep -n \"local.conf\\|include\" /etc/dovecot/dovecot.conf | head",
+        "lines": [
+         "ssl_curve_list = X25519:prime256v1:secp384r1",
+         "/etc/dovecot/dovecot.conf",
+         "/etc/dovecot/local.conf",
+         "79:# Most of the actual configuration gets included below. The filenames are",
+         "82:!include conf.d/*.conf",
+         "84:# A config file can also tried to be included without giving an error if",
+         "86:!include_try local.conf",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 587,
+     "proto": "smtp",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T11:32:07.388885+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "d4666ee3232f525fb1c173dd89851d6dbfb0b5d632f867b4a2ffd6a8ee763b39",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "doveconf ssl_curve_list; ls /etc/dovecot/*.conf; grep -n \"local.conf\\|include\" /etc/dovecot/dovecot.conf | head",
+        "lines": [
+         "ssl_curve_list = X25519:prime256v1:secp384r1",
+         "/etc/dovecot/dovecot.conf",
+         "/etc/dovecot/local.conf",
+         "79:# Most of the actual configuration gets included below. The filenames are",
+         "82:!include conf.d/*.conf",
+         "84:# A config file can also tried to be included without giving an error if",
+         "86:!include_try local.conf",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 143,
+     "proto": "imap",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls imap </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls imap </dev/null",
+      "read_at": "2026-12-06T11:32:07.441756+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "d4666ee3232f525fb1c173dd89851d6dbfb0b5d632f867b4a2ffd6a8ee763b39",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Dovecot 2.4.1",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "ssl_curve_list names only classical groups.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/dovecot/local.conf",
+       "now": "ssl_curve_list = X25519:prime256v1:secp384r1",
+       "then": "ssl_curve_list = X25519MLKEM768:X25519:prime256v1:secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "doveconf ssl_curve_list; ls /etc/dovecot/*.conf; grep -n \"local.conf\\|include\" /etc/dovecot/dovecot.conf | head",
+        "lines": [
+         "ssl_curve_list = X25519:prime256v1:secp384r1",
+         "/etc/dovecot/dovecot.conf",
+         "/etc/dovecot/local.conf",
+         "79:# Most of the actual configuration gets included below. The filenames are",
+         "82:!include conf.d/*.conf",
+         "84:# A config file can also tried to be included without giving an error if",
+         "86:!include_try local.conf",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "Dovecot",
+      "version": "2.4.1",
+      "takes": "Change one line in local.conf. Reload."
+     }
+    },
+    {
+     "port": 993,
+     "proto": "tls",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:32:07.505775+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "d4666ee3232f525fb1c173dd89851d6dbfb0b5d632f867b4a2ffd6a8ee763b39",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Dovecot 2.4.1",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "ssl_curve_list names only classical groups.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/dovecot/local.conf",
+       "now": "ssl_curve_list = X25519:prime256v1:secp384r1",
+       "then": "ssl_curve_list = X25519MLKEM768:X25519:prime256v1:secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "doveconf ssl_curve_list; ls /etc/dovecot/*.conf; grep -n \"local.conf\\|include\" /etc/dovecot/dovecot.conf | head",
+        "lines": [
+         "ssl_curve_list = X25519:prime256v1:secp384r1",
+         "/etc/dovecot/dovecot.conf",
+         "/etc/dovecot/local.conf",
+         "79:# Most of the actual configuration gets included below. The filenames are",
+         "82:!include conf.d/*.conf",
+         "84:# A config file can also tried to be included without giving an error if",
+         "86:!include_try local.conf",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "Dovecot",
+      "version": "2.4.1",
+      "takes": "Change one line in local.conf. Reload."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "minio",
+   "address": "minio.lab.test",
+   "access": true,
+   "product": "MinIO RELEASE.2025-05-24, MinIO console",
+   "version": null,
+   "ports": [
+    {
+     "port": 9000,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect minio.lab.test:9000 -servername minio.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect minio.lab.test:9000 -servername minio.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:23:15.486321+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "38787080e520a1f46f75fe84e63aef091178c5f4605864841dae794deb10c881",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "MinIO RELEASE.2025-05-24",
+      "tls_library": "Go crypto/tls (go1.24.2)",
+      "blocked_by": "MinIO server binary RELEASE.2025-05-24T17-08-30Z (go1.24.2): internal/crypto.TLSCurveIDs() hard-codes the TLS key-exchange group list as P-256, X25519, P-384, P-521.",
+      "fix": {
+       "kind": "release",
+       "part": "MinIO RELEASE.2025-05-24",
+       "release": "MinIO RELEASE.2025-07-23 or newer"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "bash -c cat runs/minio/asbuilt/summary.txt",
+        "lines": [
+         "9000/tls: classical: a hybrid-only client gets no session; certificate good until 2027-02-04 (59 days left)",
+         "9001/tls: classical: a hybrid-only client gets no session; certificate good until 2027-02-04 (59 days left)",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "MinIO RELEASE.2025-05-24",
+      "version": "",
+      "takes": "MinIO RELEASE.2025-05-24 cannot. MinIO RELEASE.2025-07-23 or newer can."
+     }
+    },
+    {
+     "port": 9001,
+     "proto": "tls",
+     "state": "cannot",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "P-256",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect minio.lab.test:9001 -servername minio.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect minio.lab.test:9001 -servername minio.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:23:15.529365+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "38787080e520a1f46f75fe84e63aef091178c5f4605864841dae794deb10c881",
+     "diagnosis": {
+      "answer": "cannot",
+      "serves": "MinIO console",
+      "tls_library": "Go crypto/tls",
+      "blocked_by": "The embedded MinIO Console (github.com/minio/console) sets CurvePreferences to P-256 only in api/server.go and api/custom-server.go.",
+      "fix": {
+       "kind": "front",
+       "blocks": "The embedded MinIO Console (github.com/minio/console) sets CurvePreferences to P-256 only in api/server.go and api/custom-server.go.",
+       "front": "a TLS front"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "bash -c cat runs/minio/asbuilt/summary.txt",
+        "lines": [
+         "9000/tls: classical: a hybrid-only client gets no session; certificate good until 2027-02-04 (59 days left)",
+         "9001/tls: classical: a hybrid-only client gets no session; certificate good until 2027-02-04 (59 days left)",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "MinIO console",
+      "version": "",
+      "takes": "No release does it. Needs a TLS front."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "nginx-proxy-manager",
+   "address": "npm.lab.test",
+   "access": true,
+   "product": "Nginx Proxy Manager",
+   "version": "2.13.7",
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect npm.lab.test:443 -servername npm.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect npm.lab.test:443 -servername npm.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:25:25.986350+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "2e141caa9ffeb5230850ff8ef2d221e0aaed236aeaf0fd49a3458db9f2537237",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "Nginx Proxy Manager 2.13.7",
+      "tls_library": "OpenSSL 3.0.18 (OpenResty 1.27.1.2)",
+      "blocked_by": "The TLS library inside the installed OpenResty (Nginx Proxy Manager 2.13.7, OpenResty 1.27.1.2, OpenSSL older than 3.5) has no ML-KEM hybrid groups.",
+      "fix": {
+       "kind": "release",
+       "part": "OpenSSL 3.0.18",
+       "release": "Nginx Proxy Manager 2.17.1"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "ls /usr/local/openresty/nginx/sbin /usr/sbin/nginx 2>&1 | head -3; (/usr/local/openresty/nginx/sbin/nginx -V 2>&1 || nginx -V 2>&1) | tr \" \" \"",
+        "lines": [
+         "\" | grep -i -E \"openssl|^nginx|openresty|built\" | head; ldd $(which nginx 2>/dev/null || echo /usr/local/openresty/nginx/sbin/nginx) | grep -E \"ssl|crypto\"; openssl version; ls /data/nginx/custom 2>/dev/null; ls /data/nginx | head; ls /etc/nginx/conf.d/include | head -30",
+         "ls: cannot access '/usr/local/openresty/nginx/sbin': No such file or directory",
+         "/usr/sbin/nginx",
+         "/usr/local/openresty/nginx/sbin/nginx:",
+         "nginx",
+         "openresty/1.27.1.2",
+         "built",
+         "built",
+         "OpenSSL",
+         "--add-dynamic-module=/tmp/openresty/ngx_http_geoip2_module",
+         "\tlibssl.so.3 => /lib/aarch64-linux-gnu/libssl.so.3 (0x0000ffff97d10000)",
+         "\tlibcrypto.so.3 => /lib/aarch64-linux-gnu/libcrypto.so.3 (0x0000ffff978b0000)",
+         "OpenSSL 3.0.18 30 Sep 2025 (Library: OpenSSL 3.0.18 30 Sep 2025)",
+         "dead_host",
+         "default_host",
+         "default_www",
+         "proxy_host",
+         "redirection_host",
+         "stream",
+         "temp",
+         "assets.conf",
+         "block-exploits.conf",
+         "force-ssl.conf",
+         "ip_ranges.conf",
+         "letsencrypt-acme-challenge.conf",
+         "log-proxy.conf",
+         "log-stream.conf",
+         "proxy.conf",
+         "resolvers.conf",
+         "ssl-cache-stream.conf"
+        ],
+        "lines_not_shown": 3
+       }
+      ],
+      "proven": false,
+      "product": "Nginx Proxy Manager",
+      "version": "2.13.7",
+      "takes": "Linked to OpenSSL 3.0.18. Nginx Proxy Manager 2.17.1 can."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "openldap",
+   "address": "ldap.lab.test",
+   "access": true,
+   "product": "OpenLDAP slapd",
+   "version": "2.4.57",
+   "ports": [
+    {
+     "port": 636,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "DH",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.2",
+      "repeat": "openssl s_client -connect ldap.lab.test:636 -servername ldap.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect ldap.lab.test:636 -servername ldap.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:21:57.144595+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3f14aefa781274cfc37b5604cae5091f1bfcb0090fa75c36f1a27789c15ab0c4",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "OpenLDAP slapd 2.4.57",
+      "tls_library": "GnuTLS 3.6.7",
+      "blocked_by": "The TLS library inside the installed slapd: Debian slapd 2.4.57 is linked to GnuTLS 3.6.7 (libgnutls30 3.6.7-4+deb10u6), which has no ML-KEM hybrid groups.",
+      "fix": {
+       "kind": "release",
+       "part": "GnuTLS 3.6.7",
+       "release": "OpenLDAP 2.6 on OpenSSL 3.5"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "slapd -VV 2>&1 | head -3; ldd $(which slapd 2>/dev/null || echo /usr/sbin/slapd) | grep -E \"ssl|crypto|gnutls\"; openssl version; ls /container/service/slapd/assets/certs; ldapsearch -Y EXTERNAL -H ldapi:/// -b cn=config \"(objectClass=olcGlobal)\" olcTLSProtocolMin olcTLSCipherSuite olcTLSECName 2>&1 | head -20; tail -3 /var/log/cupsd 2>/dev/null",
+        "lines": [
+         "@(#) $OpenLDAP: slapd 2.4.57+dfsg-1~bpo10+1 (Jan 30 2021 06:59:51) $",
+         "\tDebian OpenLDAP Maintainers <[address removed]>",
+         "",
+         "\tlibgnutls.so.30 => /usr/lib/aarch64-linux-gnu/libgnutls.so.30 (0x0000ffffb6cb4000)",
+         "OpenSSL 1.1.1d  10 Sep 2019",
+         "ca.crt",
+         "dhparam.pem",
+         "ldap.crt",
+         "ldap.key",
+         "SASL/EXTERNAL authentication started",
+         "SASL username: gidNumber=0+uidNumber=0,cn=peercred,cn=external,cn=auth",
+         "SASL SSF: 0",
+         "#",
+         "#",
+         "",
+         "dn: cn=config",
+         "olcTLSCipherSuite: SECURE256:+SECURE128:-VERS-TLS-ALL:+VERS-TLS1.2:-RSA:-DHE-D",
+         " SS:-CAMELLIA-128-CBC:-CAMELLIA-256-CBC",
+         "",
+         "search: 2",
+         "result: 0 Success",
+         "",
+         "[exit 1]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "OpenLDAP slapd",
+      "version": "2.4.57",
+      "takes": "Linked to GnuTLS 3.6.7. OpenLDAP 2.6 on OpenSSL 3.5 can."
+     }
+    },
+    {
+     "port": 389,
+     "proto": "ldap",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "DH",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.2",
+      "repeat": "openssl s_client -connect ldap.lab.test:389 -servername ldap.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls ldap </dev/null",
+      "repeat_classical": "openssl s_client -connect ldap.lab.test:389 -servername ldap.lab.test -showcerts -groups X25519:P-256:P-384 -starttls ldap </dev/null",
+      "read_at": "2026-12-06T11:21:57.245894+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3f14aefa781274cfc37b5604cae5091f1bfcb0090fa75c36f1a27789c15ab0c4",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "OpenLDAP slapd 2.4.57",
+      "tls_library": "GnuTLS 3.6.7",
+      "blocked_by": "Same as 636: STARTTLS on 389 uses the same GnuTLS 3.6.7 backend in slapd 2.4.57, which has no hybrid groups.",
+      "fix": {
+       "kind": "release",
+       "part": "GnuTLS 3.6.7",
+       "release": "OpenLDAP 2.6 on OpenSSL 3.5"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "slapd -VV 2>&1 | head -3; ldd $(which slapd 2>/dev/null || echo /usr/sbin/slapd) | grep -E \"ssl|crypto|gnutls\"; openssl version; ls /container/service/slapd/assets/certs; ldapsearch -Y EXTERNAL -H ldapi:/// -b cn=config \"(objectClass=olcGlobal)\" olcTLSProtocolMin olcTLSCipherSuite olcTLSECName 2>&1 | head -20; tail -3 /var/log/cupsd 2>/dev/null",
+        "lines": [
+         "@(#) $OpenLDAP: slapd 2.4.57+dfsg-1~bpo10+1 (Jan 30 2021 06:59:51) $",
+         "\tDebian OpenLDAP Maintainers <[address removed]>",
+         "",
+         "\tlibgnutls.so.30 => /usr/lib/aarch64-linux-gnu/libgnutls.so.30 (0x0000ffffb6cb4000)",
+         "OpenSSL 1.1.1d  10 Sep 2019",
+         "ca.crt",
+         "dhparam.pem",
+         "ldap.crt",
+         "ldap.key",
+         "SASL/EXTERNAL authentication started",
+         "SASL username: gidNumber=0+uidNumber=0,cn=peercred,cn=external,cn=auth",
+         "SASL SSF: 0",
+         "#",
+         "#",
+         "",
+         "dn: cn=config",
+         "olcTLSCipherSuite: SECURE256:+SECURE128:-VERS-TLS-ALL:+VERS-TLS1.2:-RSA:-DHE-D",
+         " SS:-CAMELLIA-128-CBC:-CAMELLIA-256-CBC",
+         "",
+         "search: 2",
+         "result: 0 Success",
+         "",
+         "[exit 1]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "OpenLDAP slapd",
+      "version": "2.4.57",
+      "takes": "Linked to GnuTLS 3.6.7. OpenLDAP 2.6 on OpenSSL 3.5 can."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "openwrt",
+   "address": "openwrt.lab.test",
+   "access": true,
+   "product": "uhttpd on OpenWrt",
+   "version": "24.10",
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "no session"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect openwrt.lab.test:443 -servername openwrt.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect openwrt.lab.test:443 -servername openwrt.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:11:43.222972+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "bb1947cab548cb4cc08641ae42d429f558b9273f9f8b2a058f591bd5171561f1",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "uhttpd on OpenWrt 24.10",
+      "tls_library": "mbedTLS 3.6.7",
+      "blocked_by": "The TLS library inside uhttpd's TLS plugin: mbedTLS 3.6.7 (libmbedtls21 3.6.7-r1, linked into libustream-ssl.so via libustream-mbedtls 2024.07.28~99bd3d2b-r1).",
+      "fix": {
+       "kind": "release",
+       "part": "mbedTLS 3.6.7",
+       "release": "OpenWrt 25.12 with libustream-openssl"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": ". /etc/openwrt_release; echo $DISTRIB_DESCRIPTION; opkg list-installed | grep -i -E \"ustream|mbedtls|wolfssl|openssl|uhttpd|libustream|luci-ssl|px5g\"; uci show uhttpd | head -30; ls -la /usr/lib/ | grep -i -E \"ustream|mbed|wolf|ssl\"; ldd /usr/sbin/uhttpd 2>/dev/null | head; ls /usr/lib/uhttpd* 2>/dev/null",
+        "lines": [
+         "OpenWrt 24.10-SNAPSHOT r29306-34fa4b1af5",
+         "libmbedtls21 - 3.6.7-r1",
+         "libustream-mbedtls20201210 - 2024.07.28~99bd3d2b-r1",
+         "luci-ssl - 26.301.70438~aa4865e",
+         "px5g-mbedtls - 11",
+         "uhttpd - 2025.07.06~7e64e8ba-r5",
+         "uhttpd-mod-ubus - 2025.07.06~7e64e8ba-r5",
+         "uhttpd.main=uhttpd",
+         "uhttpd.main.listen_http='0.0.0.0:80' '[::]:80'",
+         "uhttpd.main.listen_https='0.0.0.0:443' '[::]:443'",
+         "uhttpd.main.redirect_https='0'",
+         "uhttpd.main.home='/www'",
+         "uhttpd.main.rfc1918_filter='1'",
+         "uhttpd.main.max_requests='3'",
+         "uhttpd.main.max_connections='100'",
+         "uhttpd.main.cert='/etc/uhttpd.crt'",
+         "uhttpd.main.key='/etc/uhttpd.key'",
+         "uhttpd.main.cgi_prefix='/cgi-bin'",
+         "uhttpd.main.lua_prefix='/cgi-bin/luci=/usr/lib/lua/luci/sgi/uhttpd.lua'",
+         "uhttpd.main.script_timeout='60'",
+         "uhttpd.main.network_timeout='30'",
+         "uhttpd.main.http_keepalive='20'",
+         "uhttpd.main.tcp_keepalive='1'",
+         "uhttpd.main.ubus_prefix='/ubus'",
+         "uhttpd.defaults=cert",
+         "uhttpd.defaults.days='397'",
+         "uhttpd.defaults.key_type='ec'",
+         "uhttpd.defaults.bits='2048'",
+         "uhttpd.defaults.ec_curve='P-256'",
+         "uhttpd.defaults.country='ZZ'"
+        ],
+        "lines_not_shown": 18
+       }
+      ],
+      "proven": false,
+      "product": "uhttpd on OpenWrt",
+      "version": "24.10",
+      "takes": "Linked to mbedTLS 3.6.7. OpenWrt 25.12 with libustream-openssl can."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "portainer",
+   "address": "portainer.lab.test",
+   "access": true,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 9443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect portainer.lab.test:9443 -servername portainer.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect portainer.lab.test:9443 -servername portainer.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:27:48.860703+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "5fdd47afc57afd0a3b1e5f332b0510da1abb0967948f97183e9c3e4e06705790",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "tomcat",
+   "address": "tomcat.lab.test",
+   "access": true,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:19:20.449856+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "f19a9e679080374f6f0a2d16ab2e93a43335be9ca98d8bdf9fb17505b7f986df",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "tomcat-pinned",
+   "address": "tomcat.lab.test",
+   "access": true,
+   "product": "Apache Tomcat",
+   "version": "10.1.62",
+   "ports": [
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:29:33.459306+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "1f8659b5a72f6bb9f012760f03fb994a8e35761d84f2a93db64da02647c44765",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Apache Tomcat 10.1.62",
+      "tls_library": "OpenSSL 3.5.5",
+      "blocked_by": "The groups attribute of SSLHostConfig lists only classical groups.",
+      "fix": {
+       "kind": "setting",
+       "file": "/usr/local/tomcat/conf/server.xml",
+       "now": "<SSLHostConfig groups=\"x25519,secp256r1,secp384r1\">",
+       "then": "<SSLHostConfig groups=\"X25519MLKEM768,x25519,secp256r1,secp384r1\">",
+       "applies_by": "restart",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "grep -n \"SSLHostConfig\" /usr/local/tomcat/conf/server.xml",
+        "lines": [
+         "16:      <SSLHostConfig groups=\"x25519,secp256r1,secp384r1\">",
+         "18:      </SSLHostConfig>",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "Apache Tomcat",
+      "version": "10.1.62",
+      "takes": "Change one line in server.xml. Restart."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  },
+  {
+   "name": "unifi",
+   "address": "unifi.lab.test",
+   "access": true,
+   "product": "UniFi Network Application",
+   "version": "9.5.21",
+   "ports": [
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert unexpected message"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect unifi.lab.test:8443 -servername unifi.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect unifi.lab.test:8443 -servername unifi.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:17:07.839771+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "1aa5c153168eced4bdc01627518d3319eb56abe9bb8276fffa00fb30564b2ca8",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "UniFi Network Application 9.5.21",
+      "tls_library": "Java 17.0.15 (SunJSSE)",
+      "blocked_by": "The Java runtime that runs the UniFi Network Application (OpenJDK 17.0.15, Ubuntu package openjdk-17-jre-headless, SunJSSE inside the embedded Tomcat 10.1.44) has no ML-KEM hybrid TLS groups.",
+      "fix": {
+       "kind": "release",
+       "part": "Java 17.0.15",
+       "release": "UniFi 10.6.109 on Java 25"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "ls /usr/lib/jvm 2>&1; readlink -f $(which java); java -version 2>&1 | head -1; ps -eo pid,args | grep -E \"[j]ava\" | cut -c1-300; ls /usr/lib/unifi/data | head; cat /usr/lib/unifi/data/system.properties 2>/dev/null | head -20; ls /usr/lib/unifi/lib | grep -i -E \"tomcat|spring-boot|netty|bcprov|bcjsse|bctls\" | head",
+        "lines": [
+         "java-1.17.0-openjdk-arm64",
+         "java-17-openjdk-arm64",
+         "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+         "openjdk version \"17.0.15\" 2025-04-15",
+         "  120 java --add-opens=java.base/java.time=ALL-UNNAMED -Dunifi.datadir=/unifi/data -Dunifi.logdir=/unifi/log -Dunifi.rundir=/unifi/run -Xmx1024M -Djava.awt.headless=true -Dfile.encoding=UTF-8 -jar /usr/lib/unifi/lib/ace.jar start",
+         "  311 sh -c ls /usr/lib/jvm 2>&1; readlink -f $(which java); java -version 2>&1 | head -1; ps -eo pid,args | grep -E \"[j]ava\" | cut -c1-300; ls /usr/lib/unifi/data | head; cat /usr/lib/unifi/data/system.properties 2>/dev/null | head -20; ls /usr/lib/unifi/lib | grep -i -E \"tomcat|spring-boot|netty|b",
+         "backup",
+         "db",
+         "firmware.json",
+         "keystore",
+         "model_lifecycles.json",
+         "system.properties",
+         "system.properties.bk",
+         "uidb.json",
+         "## system.properties",
+         "#",
+         "#",
+         "## device inform",
+         "## controller UI / API",
+         "## portal redirect port for HTTP",
+         "## portal redirect port for HTTPs",
+         "## local-bound port for DB server",
+         "## UDP port used for STUN",
+         "#",
+         "## the IP devices should be talking to for inform",
+         "## disable mongodb journaling",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "UniFi Network Application",
+      "version": "9.5.21",
+      "takes": "Linked to Java 17.0.15. UniFi 10.6.109 on Java 25 can."
+     }
+    },
+    {
+     "port": 8843,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert unexpected message"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect unifi.lab.test:8843 -servername unifi.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect unifi.lab.test:8843 -servername unifi.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T11:17:07.890478+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "1aa5c153168eced4bdc01627518d3319eb56abe9bb8276fffa00fb30564b2ca8",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "UniFi Network Application 9.5.21",
+      "tls_library": "Java 17.0.15 (SunJSSE)",
+      "blocked_by": "Same as 8443: the same JVM and the same embedded Tomcat serve this port.",
+      "fix": {
+       "kind": "release",
+       "part": "Java 17.0.15",
+       "release": "UniFi 10.6.109 on Java 25"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "ls /usr/lib/jvm 2>&1; readlink -f $(which java); java -version 2>&1 | head -1; ps -eo pid,args | grep -E \"[j]ava\" | cut -c1-300; ls /usr/lib/unifi/data | head; cat /usr/lib/unifi/data/system.properties 2>/dev/null | head -20; ls /usr/lib/unifi/lib | grep -i -E \"tomcat|spring-boot|netty|bcprov|bcjsse|bctls\" | head",
+        "lines": [
+         "java-1.17.0-openjdk-arm64",
+         "java-17-openjdk-arm64",
+         "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+         "openjdk version \"17.0.15\" 2025-04-15",
+         "  120 java --add-opens=java.base/java.time=ALL-UNNAMED -Dunifi.datadir=/unifi/data -Dunifi.logdir=/unifi/log -Dunifi.rundir=/unifi/run -Xmx1024M -Djava.awt.headless=true -Dfile.encoding=UTF-8 -jar /usr/lib/unifi/lib/ace.jar start",
+         "  311 sh -c ls /usr/lib/jvm 2>&1; readlink -f $(which java); java -version 2>&1 | head -1; ps -eo pid,args | grep -E \"[j]ava\" | cut -c1-300; ls /usr/lib/unifi/data | head; cat /usr/lib/unifi/data/system.properties 2>/dev/null | head -20; ls /usr/lib/unifi/lib | grep -i -E \"tomcat|spring-boot|netty|b",
+         "backup",
+         "db",
+         "firmware.json",
+         "keystore",
+         "model_lifecycles.json",
+         "system.properties",
+         "system.properties.bk",
+         "uidb.json",
+         "## system.properties",
+         "#",
+         "#",
+         "## device inform",
+         "## controller UI / API",
+         "## portal redirect port for HTTP",
+         "## portal redirect port for HTTPs",
+         "## local-bound port for DB server",
+         "## UDP port used for STUN",
+         "#",
+         "## the IP devices should be talking to for inform",
+         "## disable mongodb journaling",
+         "[exit 0]"
+        ]
+       }
+      ],
+      "proven": false,
+      "product": "UniFi Network Application",
+      "version": "9.5.21",
+      "takes": "Linked to Java 17.0.15. UniFi 10.6.109 on Java 25 can."
+     }
+    }
+   ],
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "fixture: built from the answer key and the recorded claim, no model was run",
+    "turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 0,
+    "refused": 0,
+    "model": null
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "sha256": "bb1947cab548cb4cc08641ae42d429f558b9273f9f8b2a058f591bd5171561f1",
+   "subject": "O=Keysplice Lab (throwaway), CN=openwrt.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "5afd8211551cd13aedb8907ceed4f628e276e7a6",
+   "not_before": "2026-11-06T11:11:36+00:00",
+   "not_after": "2027-02-04T11:11:36+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "openwrt.lab.test"
+   ],
+   "name_checked": "openwrt.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "openwrt",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "openwrt",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "6d5bf59ff19da57701cf4b1a3a5134fc18b93c67abf6ce1768441c19763fa61d",
+   "subject": "O=Keysplice Lab (throwaway), CN=haproxy.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "5c0dfea5480db9a188326e7af1dcab79fa62d369",
+   "not_before": "2026-11-06T11:16:07+00:00",
+   "not_after": "2027-02-04T11:16:07+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "haproxy.lab.test"
+   ],
+   "name_checked": "haproxy.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "haproxy",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "haproxy",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "1aa5c153168eced4bdc01627518d3319eb56abe9bb8276fffa00fb30564b2ca8",
+   "subject": "O=Keysplice Lab (throwaway), CN=unifi.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "766059a3ebc071fe3567a3f4f30e7a2384182c93",
+   "not_before": "2026-11-06T11:16:46+00:00",
+   "not_after": "2027-02-04T11:16:46+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "unifi.lab.test"
+   ],
+   "name_checked": "unifi.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "unifi",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "unifi",
+     "ports": [
+      8443,
+      8843
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "f19a9e679080374f6f0a2d16ab2e93a43335be9ca98d8bdf9fb17505b7f986df",
+   "subject": "O=Keysplice Lab (throwaway), CN=tomcat.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "2fa73027f658a5d871c7618ac2292f8b90bd8cc9",
+   "not_before": "2026-11-06T11:19:14+00:00",
+   "not_after": "2027-02-04T11:19:14+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "tomcat.lab.test"
+   ],
+   "name_checked": "tomcat.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "tomcat",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "tomcat",
+     "ports": [
+      8443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "e9333ce1b17a5077eee0474aeb3987348c74bb9796678b45f183aa9d4c728f29",
+   "subject": "O=Keysplice Lab (throwaway), CN=cups.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "5e0481a4d35d8da2e4530849c951c0f66738513b",
+   "not_before": "2026-11-06T11:19:59+00:00",
+   "not_after": "2027-02-04T11:19:59+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "cups.lab.test"
+   ],
+   "name_checked": "cups.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "cups",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "cups",
+     "ports": [
+      631
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "3f14aefa781274cfc37b5604cae5091f1bfcb0090fa75c36f1a27789c15ab0c4",
+   "subject": "O=Keysplice Lab (throwaway), CN=ldap.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "718fb3a55d2b08cdb10f3d847461dce510deedbb",
+   "not_before": "2026-11-06T11:21:51+00:00",
+   "not_after": "2027-02-04T11:21:51+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "ldap.lab.test"
+   ],
+   "name_checked": "ldap.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "openldap",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "openldap",
+     "ports": [
+      636,
+      389
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "38787080e520a1f46f75fe84e63aef091178c5f4605864841dae794deb10c881",
+   "subject": "O=Keysplice Lab (throwaway), CN=minio.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "70ef1e495b6f884a6775a2b49f6836ca2c17cc6d",
+   "not_before": "2026-11-06T11:23:09+00:00",
+   "not_after": "2027-02-04T11:23:09+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "minio.lab.test"
+   ],
+   "name_checked": "minio.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "minio",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "minio",
+     "ports": [
+      9000,
+      9001
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "2e141caa9ffeb5230850ff8ef2d221e0aaed236aeaf0fd49a3458db9f2537237",
+   "subject": "O=Keysplice Lab (throwaway), CN=npm.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "745e3f95cccc3a5436c1caccbc4be395862e40d0",
+   "not_before": "2026-11-06T11:25:14+00:00",
+   "not_after": "2027-02-04T11:25:14+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "npm.lab.test"
+   ],
+   "name_checked": "npm.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "nginx-proxy-manager",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "nginx-proxy-manager",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "5fdd47afc57afd0a3b1e5f332b0510da1abb0967948f97183e9c3e4e06705790",
+   "subject": "O=Keysplice Lab (throwaway), CN=portainer.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "748b991bb873957f27691a50739ccf6f109c3100",
+   "not_before": "2026-11-06T11:27:43+00:00",
+   "not_after": "2027-02-04T11:27:43+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "portainer.lab.test"
+   ],
+   "name_checked": "portainer.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "portainer",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "portainer",
+     "ports": [
+      9443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "bbb26e7abfa4860ed822c58cc8c53953b5c13b81b85392344b4c006f918b0839",
+   "subject": "O=Keysplice Lab (throwaway), CN=haproxy.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "05bf9aabf19b0403d354738240b461a4db5cd786",
+   "not_before": "2026-11-06T11:28:25+00:00",
+   "not_after": "2027-02-04T11:28:25+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "haproxy.lab.test"
+   ],
+   "name_checked": "haproxy.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "haproxy-pinned",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "haproxy-pinned",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "1f8659b5a72f6bb9f012760f03fb994a8e35761d84f2a93db64da02647c44765",
+   "subject": "O=Keysplice Lab (throwaway), CN=tomcat.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "03d001bbe13a10cbbcaf71d8e4fc0940838a638d",
+   "not_before": "2026-11-06T11:29:32+00:00",
+   "not_after": "2027-02-04T11:29:32+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "tomcat.lab.test"
+   ],
+   "name_checked": "tomcat.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "tomcat-pinned",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "tomcat-pinned",
+     "ports": [
+      8443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "d4666ee3232f525fb1c173dd89851d6dbfb0b5d632f867b4a2ffd6a8ee763b39",
+   "subject": "O=Keysplice Lab (throwaway), CN=mail.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "3bdf25dfa38b041568e2f87ce3db002052f1ff18",
+   "not_before": "2026-11-06T11:31:59+00:00",
+   "not_after": "2027-02-04T11:31:59+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "mail.lab.test"
+   ],
+   "name_checked": "mail.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "mailserver-pinned",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "mailserver-pinned",
+     "ports": [
+      25,
+      465,
+      587,
+      143,
+      993
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  },
+  {
+   "sha256": "3ecfba9562f845d75ae3b38e0b34525f0ec4387f770f719bfff895691b04c20f",
+   "subject": "O=Keysplice Lab (throwaway), CN=mail.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "787439468898ac5061fa821a2900edc92e162dd9",
+   "not_before": "2026-11-06T11:53:21+00:00",
+   "not_after": "2027-02-04T11:53:21+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "mail.lab.test"
+   ],
+   "name_checked": "mail.lab.test",
+   "name_matches": true,
+   "trust": "unverified",
+   "trust_reason": "unable to get local issuer certificate",
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "mailserver",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "no crontab for the login"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "ls /etc/cron.d /etc/cron.daily",
+        "lines": [
+         "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+         "/etc/cron.d: (empty)"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "no crontab for the login"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "ls /etc/cron.d /etc/cron.daily",
+      "lines": [
+       "[fixture: nothing was run on a system for this; a real run copies the lines the command printed]",
+       "/etc/cron.d: (empty)"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "mailserver",
+     "ports": [
+      25,
+      465,
+      587,
+      143,
+      993
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "chain_unverified",
+     "words": "Chain does not verify.",
+     "long": "The chain does not verify against the public roots or the trust file."
+    }
+   ],
+   "schedule": null,
+   "state": "manual",
+   "means": "Lives 90 days. Chain does not verify."
+  }
+ ],
+ "how_read": {
+  "readonly_sha256": null,
+  "model": null,
+  "diagnosis_cost_usd": null,
+  "diagnosis_ran": false,
+  "trust_file": null,
+  "connections_per_tls_port": 2,
+  "connections_per_ssh_port": 4,
+  "note": "These are test fixtures: the outside reads are the lab's own readings before each run, the diagnoses are built from the answer key and the recorded claims, and every certificate is `manual` because every lab certificate was placed by hand. The lines under the renewal commands say that nothing was run."
+ }
+}

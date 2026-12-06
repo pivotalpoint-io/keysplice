@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Where a run writes its reports, records and test output
+out/
+out-*/
+!out-samples/
+report/
+reports/
+record/
+work/
+*.log
+
+# The system
+.DS_Store
+Thumbs.db
+*.swp
+
+# Keys, passwords and local settings: never commit these
+*.key
+*.pem
+!tests/**/*.pem
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.secret
+*.secrets
+.env
+.env.*
+secrets/
+keys/
+known_hosts
+systems.local.yaml
+
+# Reports written by the wrapper by default
+keysplice-scan-report-*/

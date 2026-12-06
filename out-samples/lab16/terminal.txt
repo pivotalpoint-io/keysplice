@@ -1,0 +1,119 @@
+29 ports on 16 systems. 6 use post-quantum key exchange today. 21 are classical,
+cause not read. 2 could not be read.
+
+16 certificates on 27 ports. 16 were not read.
+
+Key exchange: A setting is enough 0, Needs an update first 0, Cannot on this
+    system 0, Classical, cause not read 21, Could not be read 2, Post-quantum
+    now 6
+Certificates: Expired 0, Ends within 30 days 0, Renewal set up, not working 0,
+    No renewal automation found 0, Renewal not read 16, Renews itself 0
+
+KEY EXCHANGE
+
+CLASSICAL, CAUSE NOT READ (21)
+  nginx  ports 443
+  httpd-pinned  ports 443
+  openwrt  ports 443
+  unifi  ports 8443 8843
+  mailserver  ports 25/smtp 465 587/smtp
+  cups  ports 631
+  openldap  ports 636 389/ldap
+  minio  ports 9000 9001
+  nginx-proxy-manager  ports 443
+  haproxy-pinned  ports 443
+  tomcat-pinned  ports 8443
+  mailserver-pinned  ports 25/smtp 465 587/smtp 143/imap 993
+
+COULD NOT BE READ (2)
+  haproxy  ports 4443 22
+
+POST-QUANTUM NOW (6)
+  httpd  ports 443
+      X25519MLKEM768
+  haproxy  ports 443
+      X25519MLKEM768
+  mailserver  ports 143/imap 993
+      X25519MLKEM768
+  tomcat  ports 8443
+      X25519MLKEM768
+  portainer  ports 9443
+      X25519MLKEM768
+
+Green is measured from outside. Yellow, amber and red are the diagnosis: found
+by reading each system, not proven until the change is made and the port is read
+again.
+
+CERTIFICATES
+
+RENEWAL NOT READ (16)
+  nginx.lab.test  ends 4 Feb 2027, 59 days left
+      served on: nginx port 443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  httpd.lab.test  ends 4 Feb 2027, 59 days left
+      served on: httpd port 443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  httpd.lab.test  ends 4 Feb 2027, 59 days left
+      served on: httpd-pinned port 443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  openwrt.lab.test  ends 4 Feb 2027, 59 days left
+      served on: openwrt port 443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  haproxy.lab.test  ends 4 Feb 2027, 59 days left
+      served on: haproxy port 443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  unifi.lab.test  ends 4 Feb 2027, 59 days left
+      served on: unifi ports 8443 8843
+      replaced: not read
+      Internal CA. Lives 90 days.
+  mail.lab.test  ends 4 Feb 2027, 59 days left
+      served on: mailserver ports 25/smtp 465 587/smtp 143/imap 993
+      replaced: not read
+      Internal CA. Lives 90 days.
+  tomcat.lab.test  ends 4 Feb 2027, 59 days left
+      served on: tomcat port 8443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  cups.lab.test  ends 4 Feb 2027, 59 days left
+      served on: cups port 631
+      replaced: not read
+      Internal CA. Lives 90 days.
+  ldap.lab.test  ends 4 Feb 2027, 59 days left
+      served on: openldap ports 636 389/ldap
+      replaced: not read
+      Internal CA. Lives 90 days.
+  minio.lab.test  ends 4 Feb 2027, 59 days left
+      served on: minio ports 9000 9001
+      replaced: not read
+      Internal CA. Lives 90 days.
+  npm.lab.test  ends 4 Feb 2027, 59 days left
+      served on: nginx-proxy-manager port 443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  portainer.lab.test  ends 4 Feb 2027, 59 days left
+      served on: portainer port 9443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  haproxy.lab.test  ends 4 Feb 2027, 59 days left
+      served on: haproxy-pinned port 443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  tomcat.lab.test  ends 4 Feb 2027, 59 days left
+      served on: tomcat-pinned port 8443
+      replaced: not read
+      Internal CA. Lives 90 days.
+  mail.lab.test  ends 4 Feb 2027, 59 days left
+      served on: mailserver-pinned ports 25/smtp 465 587/smtp 143/imap 993
+      replaced: not read
+      Internal CA. Lives 90 days.
+
+The end dates are measured from outside. How each certificate is replaced is
+found by reading each system: not proven until the next renewal is seen.
+
+Report: report.html, report.md and report.json
+keysplice-scan: files are in out-samples/lab16

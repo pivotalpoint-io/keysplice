@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# keysplice-scan: the one command. It starts the tool in a container (Docker or Podman), copies your input in, runs it, and copies the
+# report out. The tool changes nothing on any system and sends nothing to Keysplice: it has no telemetry and no update check.
+#
+#   ./keysplice-scan build                                  build the image from this folder (needs Docker or Podman and network access to your package mirrors)
+#   ./keysplice-scan read SYSTEMS.yaml                      read every listed port from outside. No login, no model, no key.
+#   ./keysplice-scan read lb-02.internal:443 mail-01.internal:25/smtp      the same for a few ports, without a file
+#   ./keysplice-scan scan SYSTEMS.yaml                      the outside read, then a read-only diagnosis of every classical port and every certificate on a system that has `access`
+#   ./keysplice-scan report REPORT.json                     rebuild report.html, report.md and the map from a saved report.json
+#
+# options:  --out DIR   where the three report files go (default ./keysplice-scan-report-DATE)
+#           --from TEXT the machine name shown in the report header (default: this machine's short host name)
+#           --network N a Docker network to join (for example one that holds the systems you want to read); same as KS_NETWORK
+#           --soon DAYS a certificate that ends within this many days is "soon" (default 30); works with read, scan and report
+#           --ask --model ID --max-cost USD --max-turns N --max-minutes M --effort low|medium|high   for `scan`
+#           --max-commands N --max-ssh-system N --max-ssh-run N   caps for `scan`: commands per system (60), SSH connections per system (45) and per run (450)
+#           --accept-new-host-keys   for `scan`: accept the host key of a system that is not in your known_hosts file (named in systems.yaml). A changed key is never accepted
+#
+# `scan` reads the model key from the environment variable ANTHROPIC_API_KEY of this shell and hands it to the container through a stream
+# (never an argument, never a file). Nothing else of your environment goes in.
+set -u -o pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENGINE="${KS_ENGINE:-docker}"
+IMAGE="${KS_IMAGE:-keysplice-scan:local}"
+
+usage() { sed -n '3,21p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
+[ $# -ge 1 ] || usage
+cmd="$1"; shift
+case "$cmd" in
+  build) exec "$ENGINE" build -t "$IMAGE" ${KS_BUILD_ARGS:-} "$HERE" ;;
+  read|scan|report) ;;
+  -h|--help|help) usage 0 ;;
+  *) usage ;;
+esac
+
+out=""; from_label="$(hostname -s 2>/dev/null || echo this-machine)"; network="${KS_NETWORK:-}"
+tool_args=(); positional=(); model=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) out="$2"; shift 2 ;;
+    --from) from_label="$2"; shift 2 ;;
+    --network) network="$2"; shift 2 ;;
+    --model) model="$2"; tool_args+=("$1" "$2"); shift 2 ;;
+    --ask|--allow-unenforced|--accept-new-host-keys) tool_args+=("$1"); shift ;;
+    --max-cost|--max-turns|--max-minutes|--max-commands|--max-ssh-system|--max-ssh-run|--effort|--provider|--region|--project|--base-url|--provider-host|--timeout|--soon)
+      tool_args+=("$1" "$2"); shift 2 ;;
+    -*) echo "keysplice-scan: unknown option $1" >&2; exit 2 ;;
+    *) positional+=("$1"); shift ;;
+  esac
+done
+[ ${#positional[@]} -ge 1 ] || usage
+[ -n "$out" ] || out="./keysplice-scan-report-$(date -u +%Y%m%d-%H%M%S)"
+
+if ! "$ENGINE" image inspect "$IMAGE" >/dev/null 2>&1; then
+  echo "keysplice-scan: the image $IMAGE is not built yet. Run: ./keysplice-scan build" >&2
+  exit 2
+fi
+
+# what goes into the container: the folder of the input file (it holds systems.yaml and the key files it names), or nothing for the quick form
+job=""; in_args=()
+first="${positional[0]}"
+if [ -f "$first" ]; then
+  job="$(cd "$(dirname "$first")" && pwd)"
+  base="$(basename "$first")"
+  in_args=("/var/ks/in/$base")
+  for extra in "${positional[@]:1}"; do in_args+=("/var/ks/in/$(basename "$extra")"); done
+  [ "$cmd" = "report" ] || tool_args+=(--input-name "$base")
+else
+  [ "$cmd" = "report" ] && { echo "keysplice-scan: report needs a report.json file" >&2; exit 2; }
+  in_args=("${positional[@]}")
+fi
+
+secret_names=()
+case "$cmd" in
+  scan)
+    case "$model" in standin:*) ;; *)
+      if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+        echo "keysplice-scan: scan needs your model key. Set ANTHROPIC_API_KEY in this shell, or use 'read' for the outside read only (no key, no login)." >&2
+        exit 2
+      fi
+      secret_names+=(ANTHROPIC_API_KEY) ;;
+    esac
+    case " ${tool_args[*]:-} " in *" --provider bedrock "*) secret_names+=(AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN) ;; esac ;;
+esac
+
+tty_flag=(); [ -t 0 ] && [ -t 1 ] && tty_flag=(-t)
+net=(); [ -n "$network" ] && net=(--network "$network")
+caps=(--cap-add NET_ADMIN); [ "$cmd" = "report" ] && { caps=(); net=(--network none); }
+ctr="keysplice-scan-$(date +%s)-$$"
+"$ENGINE" create --name "$ctr" -i ${tty_flag[@]+"${tty_flag[@]}"} ${caps[@]+"${caps[@]}"} ${net[@]+"${net[@]}"} \
+    --label com.keysplice.scan=1 ${KS_DOCKER_ARGS:-} \
+    "$IMAGE" "$cmd" "${in_args[@]}" --from "$from_label" ${tool_args[@]+"${tool_args[@]}"} >/dev/null || exit 2
+
+finish() {
+  mkdir -p "$out"
+  "$ENGINE" cp "$ctr:/var/ks/out/." "$out/" >/dev/null 2>&1 || echo "keysplice-scan: could not copy the report out (container $ctr kept)" >&2
+  "$ENGINE" rm -f "$ctr" >/dev/null 2>&1
+}
+trap 'finish; exit 130' INT TERM
+
+if [ -n "$job" ]; then
+  "$ENGINE" cp "$job/." "$ctr:/var/ks/in/" >/dev/null || { "$ENGINE" rm -f "$ctr" >/dev/null; echo "keysplice-scan: could not copy the input folder in" >&2; exit 2; }
+fi
+
+# the secrets: one tar stream into a root-only folder of the container; the entrypoint reads the file and deletes it
+if [ ${#secret_names[@]} -gt 0 ]; then
+  KS_SECRET_NAMES="${secret_names[*]}" python3 "$HERE/handover.py" | "$ENGINE" cp - "$ctr:/var/ks/secret/" >/dev/null || { "$ENGINE" rm -f "$ctr" >/dev/null; echo "keysplice-scan: could not hand over the secrets" >&2; exit 2; }
+fi
+
+"$ENGINE" start -a -i "$ctr"
+rc=$("$ENGINE" inspect -f '{{.State.ExitCode}}' "$ctr" 2>/dev/null || echo 2)
+trap - INT TERM
+finish
+if [ -f "$out/report.json" ]; then
+  echo "keysplice-scan: files are in $out"
+else
+  rmdir "$out" 2>/dev/null
+  echo "keysplice-scan: no report was written (exit code $rc)" >&2
+fi
+exit "$rc"

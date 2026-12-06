@@ -1,0 +1,108 @@
+This is an example made by hand to show every group of both maps. No system was
+read. The names end in .example and the evidence lines are made up.
+
+12 ports on 7 systems. 3 use post-quantum key exchange today. 4 need one
+setting. 2 need an update first. 1 cannot. 1 is classical, cause not read. 1
+could not be read.
+
+7 certificates on 11 ports. 1 has already ended, the first on 1 Dec 2026
+(vpn-gw.example). 1 ends within 30 days, the first on 14 Dec 2026
+(mail-01.example). 1 has a renewal that is set up but not working. 2 have no
+renewal automation. 1 renews itself. 1 was not read. From 15 March 2027 a new
+public certificate lives at most 100 days: the 2 public ones without automation
+will each need about 4 replacements a year by hand. A central tool that pushes
+certificates from another machine leaves nothing on the system for this tool to
+find. Check this list against your certificate tool's own.
+
+Key exchange: A setting is enough 4, Needs an update first 2, Cannot on this
+    system 1, Classical, cause not read 1, Could not be read 1, Post-quantum now
+    3
+Certificates: Expired 1, Ends within 30 days 1, Renewal set up, not working 1,
+    No renewal automation found 2, Renewal not read 1, Renews itself 1
+
+KEY EXCHANGE
+
+A SETTING IS ENOUGH (4)
+  web-01.example  ports 443
+      nginx 1.26.0
+      Change one line in nginx.conf. Reload.
+  mail-01.example  ports 25/smtp 465 587/smtp
+      Postfix 3.10.13
+      Change one line in main.cf. Reload.
+
+NEEDS AN UPDATE FIRST (2)
+  vpn-gw.example  ports 443
+      Jetty 9.4.54
+      Linked to Java 11.0.21. Java 24 or newer can.
+  print-01.example  ports 631
+      cupsd 2.4.7
+      Linked to GnuTLS 3.7.3. CUPS built on OpenSSL 3.5 can.
+
+CANNOT ON THIS SYSTEM (1)
+  crm-02.example  ports 8443
+      CRM appliance firmware 4.2
+      No release does it. Needs a TLS front.
+
+CLASSICAL, CAUSE NOT READ (1)
+  files-01.example  ports 443
+
+COULD NOT BE READ (1)
+  web-01.example  ports 4443
+
+POST-QUANTUM NOW (3)
+  mail-01.example  ports 143/imap 993
+      X25519MLKEM768
+  docs-01.example  ports 443
+      X25519MLKEM768
+
+Green is measured from outside. Yellow, amber and red are the diagnosis: found
+by reading each system, not proven until the change is made and the port is read
+again.
+
+CERTIFICATES
+
+EXPIRED (1)
+  vpn.example  ends 1 Dec 2026, ended 5 days ago
+      served on: vpn-gw.example port 443
+      replaced: no automation found
+      Public. About 4 replacements a year from 15 Mar 2027.
+
+ENDS WITHIN 30 DAYS (1)
+  mail.example  ends 14 Dec 2026, 8 days left
+      served on: mail-01.example ports 25/smtp 465 587/smtp 143/imap 993
+      replaced: no automation found
+      Internal CA. Lives 365 days.
+
+RENEWAL SET UP, NOT WORKING (1)
+  crm.example  ends 15 Feb 2027, 71 days left
+      served on: crm-02.example port 8443
+      replaced: certbot, certbot.timer, twice a day (not working)
+      Public. About 4 replacements a year from 15 Mar 2027.
+
+NO RENEWAL AUTOMATION FOUND (2)
+  www.docs.example  ends 2 Feb 2027, 58 days left
+      served on: docs-01.example port 443
+      replaced: no automation found
+      Public. About 4 replacements a year from 15 Mar 2027. Name does not match.
+  print-01.example  ends 10 Mar 2030, 1190 days left
+      served on: print-01.example port 631
+      replaced: no automation found
+      Self-signed. Lives 3650 days. SHA-1 signature.
+
+RENEWAL NOT READ (1)
+  files.example  ends 2 Apr 2027, 117 days left
+      served on: files-01.example port 443
+      replaced: not read
+      Public. About 4 replacements a year from 15 Mar 2027.
+
+RENEWS ITSELF (1)
+  www.shop.example  ends 20 Jan 2027, 45 days left
+      served on: web-01.example port 443
+      replaced: certbot, certbot.timer, twice a day
+      Public. About 4 replacements a year from 15 Mar 2027.
+
+The end dates are measured from outside. How each certificate is replaced is
+found by reading each system: not proven until the next renewal is seen.
+
+Report: report.html, report.md and report.json
+keysplice-scan: files are in out-samples/example-both-jobs

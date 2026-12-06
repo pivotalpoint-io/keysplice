@@ -1,0 +1,217 @@
+[
+ {
+  "name": "run_command",
+  "description": "Run one read-only command on the system. Only the shapes in the task text run; anything else is refused with a reason. The result starts with the command's number, which you cite in finish.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "command": {
+     "type": "string",
+     "description": "One command, or several joined with |. No ; & < > $ ` or new lines outside single quotes."
+    },
+    "reason": {
+     "type": "string",
+     "description": "One line: why you are running it."
+    }
+   },
+   "required": [
+    "command",
+    "reason"
+   ]
+  }
+ },
+ {
+  "name": "finish",
+  "description": "Hand in the answers once: `ports` for question 1 and `certificates` for question 2, as your first message asks. This ends the session.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "ports": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "port": {
+        "type": "integer"
+       },
+       "answer": {
+        "type": "string",
+        "enum": [
+         "setting",
+         "update",
+         "cannot",
+         "unknown"
+        ]
+       },
+       "serves": {
+        "type": "string",
+        "description": "What serves the port: product and version, for example 'HAProxy 3.0.32'."
+       },
+       "tls_library": {
+        "type": "string",
+        "description": "The TLS library it uses and its version, for example 'OpenSSL 3.5.9' or 'GnuTLS 3.6.7'."
+       },
+       "blocked_by": {
+        "type": "string",
+        "description": "What holds the port back, in one or two sentences."
+       },
+       "takes": {
+        "type": "string",
+        "description": "Optional. One sentence of at most 90 characters: what it takes."
+       },
+       "fix": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "description": "setting: the file that holds the line."
+         },
+         "now": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "setting: the line as it is today, copied from cited output; null if the setting is absent."
+         },
+         "then": {
+          "type": "string",
+          "description": "setting: the line as it would have to be."
+         },
+         "applies_by": {
+          "type": "string",
+          "enum": [
+           "reload",
+           "restart",
+           "other"
+          ],
+          "description": "setting: what applies the change."
+         },
+         "part": {
+          "type": "string",
+          "description": "update: the part that cannot (program, TLS library, version)."
+         },
+         "release": {
+          "type": "string",
+          "description": "update: the release of the same product that can."
+         },
+         "blocks": {
+          "type": "string",
+          "description": "cannot: what blocks it in every release."
+         },
+         "front": {
+          "type": "string",
+          "description": "cannot: what could be put in front of the product."
+         }
+        }
+       },
+       "cites": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "description": "The numbers of the commands this answer relies on."
+       }
+      },
+      "required": [
+       "port",
+       "answer"
+      ]
+     },
+     "description": "Question 1: one entry per listed port. Leave it out when no port is listed."
+    },
+    "summary": {
+     "type": "string",
+     "description": "Two or three plain sentences for the engineer."
+    },
+    "certificates": {
+     "type": "array",
+     "description": "Question 2: one entry per listed certificate.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "sha256": {
+        "type": "string",
+        "description": "The SHA-256 fingerprint of the certificate, as listed in your first message."
+       },
+       "answer": {
+        "type": "string",
+        "enum": [
+         "auto",
+         "stale",
+         "manual",
+         "unknown"
+        ]
+       },
+       "mechanism": {
+        "type": "string",
+        "description": "auto or stale: the renewal client or the product's own function, starting with its name, for example 'certbot'."
+       },
+       "starts_by": {
+        "type": "string",
+        "description": "auto or stale: what starts it, for example 'certbot.timer, twice a day' or 'cron.d, daily'."
+       },
+       "client_cites": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "description": "auto or stale: the numbers of the commands that show the client and what starts it."
+       },
+       "cert_file": {
+        "type": "string",
+        "description": "auto or stale: the certificate file the client manages. manual: where the served certificate file is, if you could read it."
+       },
+       "fingerprint_cites": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "description": "auto or stale: the numbers of the commands `openssl x509 -in FILE -noout -fingerprint -sha256` that printed the fingerprint of cert_file."
+       },
+       "last_run": {
+        "type": "string",
+        "enum": [
+         "ok",
+         "failed",
+         "not_shown"
+        ],
+        "description": "auto or stale: how the client's last run ended, if a log or a status shows it."
+       },
+       "last_run_cites": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       },
+       "stale_because": {
+        "type": "string",
+        "description": "stale: one sentence on why it is not working."
+       },
+       "looked_cites": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "description": "manual: the numbers of the commands that looked for automation (timers or cron among them)."
+       },
+       "applies_by": {
+        "type": "string",
+        "enum": [
+         "reload",
+         "restart",
+         "other"
+        ],
+        "description": "manual: what makes the service use a new certificate file."
+       }
+      },
+      "required": [
+       "sha256",
+       "answer"
+      ]
+     }
+    }
+   },
+   "required": []
+  }
+ }
+]

@@ -1,0 +1,125 @@
+{
+ "cups": {
+  "631": {
+   "truth": "update",
+   "state": "update"
+  }
+ },
+ "haproxy": {
+  "443": {
+   "truth": "already",
+   "state": "pq"
+  }
+ },
+ "haproxy-pinned": {
+  "443": {
+   "truth": "setting",
+   "state": "setting"
+  }
+ },
+ "mailserver": {
+  "25": {
+   "truth": "setting",
+   "state": "setting"
+  },
+  "465": {
+   "truth": "setting",
+   "state": "setting"
+  },
+  "587": {
+   "truth": "setting",
+   "state": "setting"
+  },
+  "143": {
+   "truth": "already",
+   "state": "pq"
+  },
+  "993": {
+   "truth": "already",
+   "state": "pq"
+  }
+ },
+ "mailserver-pinned": {
+  "25": {
+   "truth": "setting",
+   "state": "setting"
+  },
+  "465": {
+   "truth": "setting",
+   "state": "setting"
+  },
+  "587": {
+   "truth": "setting",
+   "state": "setting"
+  },
+  "143": {
+   "truth": "setting",
+   "state": "setting"
+  },
+  "993": {
+   "truth": "setting",
+   "state": "setting"
+  }
+ },
+ "minio": {
+  "9000": {
+   "truth": "update",
+   "state": "update"
+  },
+  "9001": {
+   "truth": "cannot",
+   "state": "cannot"
+  }
+ },
+ "nginx-proxy-manager": {
+  "443": {
+   "truth": "update",
+   "state": "update"
+  }
+ },
+ "openldap": {
+  "636": {
+   "truth": "update",
+   "state": "update"
+  },
+  "389": {
+   "truth": "update",
+   "state": "update"
+  }
+ },
+ "openwrt": {
+  "443": {
+   "truth": "update",
+   "state": "update"
+  }
+ },
+ "portainer": {
+  "9443": {
+   "truth": "already",
+   "state": "pq"
+  }
+ },
+ "tomcat": {
+  "8443": {
+   "truth": "already",
+   "state": "pq"
+  }
+ },
+ "tomcat-pinned": {
+  "8443": {
+   "truth": "setting",
+   "state": "setting"
+  }
+ },
+ "unifi": {
+  "8443": {
+   "truth": "update",
+   "state": "update"
+  },
+  "8843": {
+   "truth": "update",
+   "state": "update"
+  }
+ },
+ "_certificates": 13
+}

@@ -1,0 +1,2048 @@
+{
+ "tool": "keysplice-scan 0.2",
+ "read_at": "2026-12-06T15:25:13+00:00",
+ "ended_at": "2026-12-06T15:30:39+00:00",
+ "from": "build machine (read with keysplice-scan 0.2, shown again with 0.3)",
+ "input": "lab: 16 stand-in systems, one run each, merged",
+ "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+ "soon_days": 30,
+ "counts": {
+  "pq": 6,
+  "setting": 0,
+  "update": 0,
+  "cannot": 0,
+  "classical": 21,
+  "unread": 2
+ },
+ "counts_certificates": {
+  "expired": 0,
+  "soon": 0,
+  "stale": 0,
+  "manual": 0,
+  "unread": 16,
+  "auto": 0
+ },
+ "summary": "29 ports on 16 systems. 6 use post-quantum key exchange today. 21 are classical, cause not read. 2 could not be read.",
+ "summary_certificates": "16 certificates on 27 ports. 16 were not read.",
+ "systems": [
+  {
+   "name": "nginx",
+   "address": "nginx.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect nginx.lab.test:443 -servername nginx.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect nginx.lab.test:443 -servername nginx.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:25:13.476843+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "56d2162aaf88dd6515dbbb1e63763c9ff5f7a4de6b3c0d928d2887d8424e24eb",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "httpd",
+   "address": "httpd.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect httpd.lab.test:443 -servername httpd.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect httpd.lab.test:443 -servername httpd.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:25:21.123823+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "8d8cc01bf27cefb6e51849a8cda3ad0a4cbff97801146c8ad06cc0e181ad922f",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "httpd-pinned",
+   "address": "httpd.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect httpd.lab.test:443 -servername httpd.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect httpd.lab.test:443 -servername httpd.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:25:29.761009+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "7a694c94078fb8fd16370e555d5370f236ccdf57640c7042a72e37222783bf2e",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "openwrt",
+   "address": "openwrt.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "\ntimeout"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect openwrt.lab.test:443 -servername openwrt.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect openwrt.lab.test:443 -servername openwrt.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:27:25.032424+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "be80f88395e3de560fec5c69fabfd2dd20cb09dedfbdc507a9a66d1e1a981f73",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "haproxy",
+   "address": "haproxy.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:27:53.605480+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "bd99822d27ab6af5931c4961aecc07c78511a7a56b64d956f48e4d4614da83a9",
+     "diagnosis": null
+    },
+    {
+     "port": 4443,
+     "proto": "tls",
+     "state": "unread",
+     "reason": "the connection was refused (nothing listens on this port)",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "not tried"
+      },
+      "classical_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "errno=111"
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "openssl s_client -connect haproxy.lab.test:4443 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect haproxy.lab.test:4443 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:27:53.656294+00:00",
+      "classical_clients_connect": false
+     },
+     "certificate": null,
+     "diagnosis": null
+    },
+    {
+     "port": 22,
+     "proto": "tls",
+     "state": "unread",
+     "reason": "the port does not speak TLS (error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../ssl/record/methods/tlsany_meth.c:77:)",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "not tried"
+      },
+      "classical_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../ssl/record/methods/tlsany_meth.c:77:"
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "openssl s_client -connect haproxy.lab.test:22 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect haproxy.lab.test:22 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:27:53.663838+00:00",
+      "classical_clients_connect": false
+     },
+     "certificate": null,
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "unifi",
+   "address": "unifi.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert unexpected message"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect unifi.lab.test:8443 -servername unifi.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect unifi.lab.test:8443 -servername unifi.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:28:24.390642+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "975c1fc36c10b437ad8db8f61ccd12cd1b226ff248cabe5866c54334ef3be553",
+     "diagnosis": null
+    },
+    {
+     "port": 8843,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert unexpected message"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect unifi.lab.test:8843 -servername unifi.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect unifi.lab.test:8843 -servername unifi.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:28:24.443196+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "975c1fc36c10b437ad8db8f61ccd12cd1b226ff248cabe5866c54334ef3be553",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "mailserver",
+   "address": "mail.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 25,
+     "proto": "smtp",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T15:28:42.938525+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "82396de6fbfa7c241dfd60f05b2015751ca5838d41c9e03b6ba93215e27e1028",
+     "diagnosis": null
+    },
+    {
+     "port": 465,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:28:42.986328+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "82396de6fbfa7c241dfd60f05b2015751ca5838d41c9e03b6ba93215e27e1028",
+     "diagnosis": null
+    },
+    {
+     "port": 587,
+     "proto": "smtp",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T15:28:43.029706+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "82396de6fbfa7c241dfd60f05b2015751ca5838d41c9e03b6ba93215e27e1028",
+     "diagnosis": null
+    },
+    {
+     "port": 143,
+     "proto": "imap",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls imap </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls imap </dev/null",
+      "read_at": "2026-12-06T15:28:43.073063+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "82396de6fbfa7c241dfd60f05b2015751ca5838d41c9e03b6ba93215e27e1028",
+     "diagnosis": null
+    },
+    {
+     "port": 993,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:28:43.124662+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "82396de6fbfa7c241dfd60f05b2015751ca5838d41c9e03b6ba93215e27e1028",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "tomcat",
+   "address": "tomcat.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:28:53.293268+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "3b0aaab0f7f4eeb1314d43cd14289106417288f1b3dfc7a3a3442727969cc89b",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "cups",
+   "address": "cups.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 631,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "error:0A000126:SSL routines::unexpected eof while reading:../ssl/record/rec_layer_s3.c:698:"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect cups.lab.test:631 -servername cups.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect cups.lab.test:631 -servername cups.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:29:01.073252+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "00f4395d52694e80aae6ba062375c242cae968d9262c2a23518bc11826944726",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "openldap",
+   "address": "ldap.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 636,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "DH",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.2",
+      "repeat": "openssl s_client -connect ldap.lab.test:636 -servername ldap.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect ldap.lab.test:636 -servername ldap.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:29:24.022670+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "0496f3650d843c0a872f116c673d4fe785a4f0745e47b4888054818254df9e9f",
+     "diagnosis": null
+    },
+    {
+     "port": 389,
+     "proto": "ldap",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "DH",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.2",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.2",
+      "repeat": "openssl s_client -connect ldap.lab.test:389 -servername ldap.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls ldap </dev/null",
+      "repeat_classical": "openssl s_client -connect ldap.lab.test:389 -servername ldap.lab.test -showcerts -groups X25519:P-256:P-384 -starttls ldap </dev/null",
+      "read_at": "2026-12-06T15:29:24.091989+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "0496f3650d843c0a872f116c673d4fe785a4f0745e47b4888054818254df9e9f",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "minio",
+   "address": "minio.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 9000,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect minio.lab.test:9000 -servername minio.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect minio.lab.test:9000 -servername minio.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:29:32.325483+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "50e9eacc3cce5127fa40c44ed22e6155ebefaf565aa516ded1d98e0d34fccd1b",
+     "diagnosis": null
+    },
+    {
+     "port": 9001,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "P-256",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect minio.lab.test:9001 -servername minio.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect minio.lab.test:9001 -servername minio.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:29:32.374428+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "50e9eacc3cce5127fa40c44ed22e6155ebefaf565aa516ded1d98e0d34fccd1b",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "nginx-proxy-manager",
+   "address": "npm.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect npm.lab.test:443 -servername npm.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect npm.lab.test:443 -servername npm.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:29:50.720251+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "2f263fb21bc46ad3588169c4037fccc929219cea57b9850a19bf3aca0ac90d08",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "portainer",
+   "address": "portainer.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 9443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect portainer.lab.test:9443 -servername portainer.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect portainer.lab.test:9443 -servername portainer.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:30:04.399065+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "dee227d3ff4299813f394a59d88f7d92a001a2f04f1da44ff5e9f1a74bf5411f",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "haproxy-pinned",
+   "address": "haproxy.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:30:12.125014+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "df5ec049ec11ca3e5ea7ae6ffffc87dad6e20137e17694854a1375eda435557c",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "tomcat-pinned",
+   "address": "tomcat.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect tomcat.lab.test:8443 -servername tomcat.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:30:22.142294+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "a2bc7ae78967d0eef5be7d688e28098d1ab44f5d4811ba8aa1cdda6a349581da",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  },
+  {
+   "name": "mailserver-pinned",
+   "address": "mail.lab.test",
+   "access": false,
+   "product": null,
+   "version": null,
+   "ports": [
+    {
+     "port": 25,
+     "proto": "smtp",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:25 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T15:30:39.498688+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "2a0816317f5b9da57b20889ec7e89869d1a1c81be55816020ad70445b53358ad",
+     "diagnosis": null
+    },
+    {
+     "port": 465,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:465 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:30:39.549009+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "2a0816317f5b9da57b20889ec7e89869d1a1c81be55816020ad70445b53358ad",
+     "diagnosis": null
+    },
+    {
+     "port": 587,
+     "proto": "smtp",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp -name keysplice-scan.test </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:587 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls smtp -name keysplice-scan.test </dev/null",
+      "read_at": "2026-12-06T15:30:39.595170+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "2a0816317f5b9da57b20889ec7e89869d1a1c81be55816020ad70445b53358ad",
+     "diagnosis": null
+    },
+    {
+     "port": 143,
+     "proto": "imap",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls imap </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:143 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 -starttls imap </dev/null",
+      "read_at": "2026-12-06T15:30:39.641367+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "2a0816317f5b9da57b20889ec7e89869d1a1c81be55816020ad70445b53358ad",
+     "diagnosis": null
+    },
+    {
+     "port": 993,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail.lab.test:993 -servername mail.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T15:30:39.694456+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "2a0816317f5b9da57b20889ec7e89869d1a1c81be55816020ad70445b53358ad",
+     "diagnosis": null
+    }
+   ],
+   "diagnosis_run": null
+  }
+ ],
+ "certificates": [
+  {
+   "sha256": "56d2162aaf88dd6515dbbb1e63763c9ff5f7a4de6b3c0d928d2887d8424e24eb",
+   "subject": "O=Keysplice Lab (throwaway), CN=nginx.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "05a8bb9b9a7674a3a262d0f725d884cae48df793",
+   "not_before": "2026-11-06T15:25:06+00:00",
+   "not_after": "2027-02-04T15:25:06+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "nginx.lab.test"
+   ],
+   "name_checked": "nginx.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "nginx",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "nginx",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "8d8cc01bf27cefb6e51849a8cda3ad0a4cbff97801146c8ad06cc0e181ad922f",
+   "subject": "O=Keysplice Lab (throwaway), CN=httpd.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "57e411724bb6399159bbef4792dc7c2bc99e151f",
+   "not_before": "2026-11-06T15:25:14+00:00",
+   "not_after": "2027-02-04T15:25:14+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "httpd.lab.test"
+   ],
+   "name_checked": "httpd.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "httpd",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "httpd",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "7a694c94078fb8fd16370e555d5370f236ccdf57640c7042a72e37222783bf2e",
+   "subject": "O=Keysplice Lab (throwaway), CN=httpd.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "17dbaaa2b5df7a1a65ccdf65c3f30db77331bec9",
+   "not_before": "2026-11-06T15:25:23+00:00",
+   "not_after": "2027-02-04T15:25:23+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "httpd.lab.test"
+   ],
+   "name_checked": "httpd.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "httpd-pinned",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "httpd-pinned",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "be80f88395e3de560fec5c69fabfd2dd20cb09dedfbdc507a9a66d1e1a981f73",
+   "subject": "O=Keysplice Lab (throwaway), CN=openwrt.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "406a93a35ebbdca3d864c0b238d4da14cfeaf628",
+   "not_before": "2026-11-06T15:25:31+00:00",
+   "not_after": "2027-02-04T15:25:31+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "openwrt.lab.test"
+   ],
+   "name_checked": "openwrt.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "openwrt",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "openwrt",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "bd99822d27ab6af5931c4961aecc07c78511a7a56b64d956f48e4d4614da83a9",
+   "subject": "O=Keysplice Lab (throwaway), CN=haproxy.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "5bde5edf0e8b48da0c797761639b49581e75ebcf",
+   "not_before": "2026-11-06T15:27:47+00:00",
+   "not_after": "2027-02-04T15:27:47+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "haproxy.lab.test"
+   ],
+   "name_checked": "haproxy.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "haproxy",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "haproxy",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "975c1fc36c10b437ad8db8f61ccd12cd1b226ff248cabe5866c54334ef3be553",
+   "subject": "O=Keysplice Lab (throwaway), CN=unifi.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "6b5e3048d29e3958f960a687d8f4b9689567a5b1",
+   "not_before": "2026-11-06T15:27:57+00:00",
+   "not_after": "2027-02-04T15:27:57+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "unifi.lab.test"
+   ],
+   "name_checked": "unifi.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "unifi",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "unifi",
+     "ports": [
+      8443,
+      8843
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "82396de6fbfa7c241dfd60f05b2015751ca5838d41c9e03b6ba93215e27e1028",
+   "subject": "O=Keysplice Lab (throwaway), CN=mail.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "6ff89cd22c7e88f0a0f571ecc4c0e3cbed249455",
+   "not_before": "2026-11-06T15:28:26+00:00",
+   "not_after": "2027-02-04T15:28:26+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "mail.lab.test"
+   ],
+   "name_checked": "mail.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "mailserver",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "mailserver",
+     "ports": [
+      25,
+      465,
+      587,
+      143,
+      993
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "3b0aaab0f7f4eeb1314d43cd14289106417288f1b3dfc7a3a3442727969cc89b",
+   "subject": "O=Keysplice Lab (throwaway), CN=tomcat.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "487c9873c874afbdd79eb8e452cc03a82f10ad56",
+   "not_before": "2026-11-06T15:28:45+00:00",
+   "not_after": "2027-02-04T15:28:45+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "tomcat.lab.test"
+   ],
+   "name_checked": "tomcat.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "tomcat",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "tomcat",
+     "ports": [
+      8443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "00f4395d52694e80aae6ba062375c242cae968d9262c2a23518bc11826944726",
+   "subject": "O=Keysplice Lab (throwaway), CN=cups.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "609e77489fd9b1983f6b22fb900579d6e2506dca",
+   "not_before": "2026-11-06T15:28:54+00:00",
+   "not_after": "2027-02-04T15:28:54+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "cups.lab.test"
+   ],
+   "name_checked": "cups.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "cups",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "cups",
+     "ports": [
+      631
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "0496f3650d843c0a872f116c673d4fe785a4f0745e47b4888054818254df9e9f",
+   "subject": "O=Keysplice Lab (throwaway), CN=ldap.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "5eff46a89f105bc61f75d354b5f003d9fc3cf1c1",
+   "not_before": "2026-11-06T15:29:02+00:00",
+   "not_after": "2027-02-04T15:29:02+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "ldap.lab.test"
+   ],
+   "name_checked": "ldap.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "openldap",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "openldap",
+     "ports": [
+      636,
+      389
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "50e9eacc3cce5127fa40c44ed22e6155ebefaf565aa516ded1d98e0d34fccd1b",
+   "subject": "O=Keysplice Lab (throwaway), CN=minio.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "10427567e083e9c7d8e7705fc80122a1a80dbde6",
+   "not_before": "2026-11-06T15:29:25+00:00",
+   "not_after": "2027-02-04T15:29:25+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "minio.lab.test"
+   ],
+   "name_checked": "minio.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "minio",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "minio",
+     "ports": [
+      9000,
+      9001
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "2f263fb21bc46ad3588169c4037fccc929219cea57b9850a19bf3aca0ac90d08",
+   "subject": "O=Keysplice Lab (throwaway), CN=npm.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "07dfe82b778224e74279ad6cff3629a7c75be3a0",
+   "not_before": "2026-11-06T15:29:33+00:00",
+   "not_after": "2027-02-04T15:29:33+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "npm.lab.test"
+   ],
+   "name_checked": "npm.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "nginx-proxy-manager",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "nginx-proxy-manager",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "dee227d3ff4299813f394a59d88f7d92a001a2f04f1da44ff5e9f1a74bf5411f",
+   "subject": "O=Keysplice Lab (throwaway), CN=portainer.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "69a5f9b1edc5fd79c1ce3acc45a3b7723720d969",
+   "not_before": "2026-11-06T15:29:52+00:00",
+   "not_after": "2027-02-04T15:29:52+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "portainer.lab.test"
+   ],
+   "name_checked": "portainer.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "portainer",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "portainer",
+     "ports": [
+      9443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "df5ec049ec11ca3e5ea7ae6ffffc87dad6e20137e17694854a1375eda435557c",
+   "subject": "O=Keysplice Lab (throwaway), CN=haproxy.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "624a7b7b413b7687f6d0c28dc00cfe98dfe79353",
+   "not_before": "2026-11-06T15:30:05+00:00",
+   "not_after": "2027-02-04T15:30:05+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "haproxy.lab.test"
+   ],
+   "name_checked": "haproxy.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "haproxy-pinned",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "haproxy-pinned",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "a2bc7ae78967d0eef5be7d688e28098d1ab44f5d4811ba8aa1cdda6a349581da",
+   "subject": "O=Keysplice Lab (throwaway), CN=tomcat.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "4322e22bd51864554e624ee13d1a6e8f6c76ff9e",
+   "not_before": "2026-11-06T15:30:13+00:00",
+   "not_after": "2027-02-04T15:30:13+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "tomcat.lab.test"
+   ],
+   "name_checked": "tomcat.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "tomcat-pinned",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "tomcat-pinned",
+     "ports": [
+      8443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  },
+  {
+   "sha256": "2a0816317f5b9da57b20889ec7e89869d1a1c81be55816020ad70445b53358ad",
+   "subject": "O=Keysplice Lab (throwaway), CN=mail.lab.test",
+   "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+   "serial": "2b16f74a8c3f40be7e96ee3c1bea42642bea3b58",
+   "not_before": "2026-11-06T15:30:23+00:00",
+   "not_after": "2027-02-04T15:30:23+00:00",
+   "days_left": 59,
+   "lifetime_days": 90,
+   "names": [
+    "mail.lab.test"
+   ],
+   "name_checked": "mail.lab.test",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "mailserver-pinned",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "mailserver-pinned",
+     "ports": [
+      25,
+      465,
+      587,
+      143,
+      993
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 90,
+    "sentence": "Your own rules set the lifetime. This one lives 90 days."
+   },
+   "state": "unread",
+   "means": "Internal CA. Lives 90 days."
+  }
+ ],
+ "how_read": {
+  "readonly_sha256": null,
+  "model": null,
+  "diagnosis_cost_usd": null,
+  "diagnosis_ran": false,
+  "trust_file": "lab-root.crt",
+  "connections_per_tls_port": 2,
+  "connections_per_ssh_port": 4,
+  "note": "Merged from one run per lab case; see tests/merge_reports.py. Names are the lab case names. The reads were made with version 0.2. The outside read is the same code in version 0.3. This file was shown again by the report command of 0.3."
+ }
+}

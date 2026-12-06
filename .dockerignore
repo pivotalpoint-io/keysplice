@@ -1,0 +1,10 @@
+tests
+out-samples
+docs
+*.md
+LICENSE
+NOTICE
+SECURITY.md
+keysplice-scan
+__pycache__
+**/__pycache__

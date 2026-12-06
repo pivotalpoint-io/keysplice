@@ -1,0 +1,1757 @@
+{
+ "tool": "keysplice-scan 0.3",
+ "read_at": "2026-12-06T10:00:00+00:00",
+ "ended_at": "2026-12-06T10:06:00+00:00",
+ "from": "example (made by hand, nothing was read)",
+ "input": "example-both-jobs",
+ "openssl": "OpenSSL 3.5.10",
+ "soon_days": 30,
+ "counts": {
+  "pq": 3,
+  "setting": 4,
+  "update": 2,
+  "cannot": 1,
+  "classical": 1,
+  "unread": 1
+ },
+ "counts_certificates": {
+  "expired": 1,
+  "soon": 1,
+  "stale": 1,
+  "manual": 2,
+  "unread": 1,
+  "auto": 1
+ },
+ "summary": "12 ports on 7 systems. 3 use post-quantum key exchange today. 4 need one setting. 2 need an update first. 1 cannot. 1 is classical, cause not read. 1 could not be read.",
+ "summary_certificates": "7 certificates on 11 ports. 1 has already ended, the first on 1 Dec 2026 (vpn-gw.example). 1 ends within 30 days, the first on 14 Dec 2026 (mail-01.example). 1 has a renewal that is set up but not working. 2 have no renewal automation. 1 renews itself. 1 was not read. From 15 March 2027 a new public certificate lives at most 100 days: the 2 public ones without automation will each need about 4 replacements a year by hand. A central tool that pushes certificates from another machine leaves nothing on the system for this tool to find. Check this list against your certificate tool's own.",
+ "systems": [
+  {
+   "name": "web-01.example",
+   "address": "web-01.example",
+   "access": true,
+   "product": "nginx",
+   "version": "1.26.0",
+   "diagnosis_run": {
+    "ran": true,
+    "end_reason": "finished",
+    "turns": 9,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 6,
+    "refused": 0,
+    "model": "example (no model was run)"
+   },
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect web-01.example:443 -servername web-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect web-01.example:443 -servername web-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "48d49f94e5945b86fc12c4d8e5ffefcf4284db408a18de7330b7f2b1444843fa",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "nginx 1.26.0",
+      "tls_library": "OpenSSL 3.5.0",
+      "blocked_by": "One line lists only classical groups.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/nginx/nginx.conf",
+       "now": "ssl_ecdh_curve X25519:prime256v1;",
+       "then": "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "grep -n ssl_ecdh_curve /etc/nginx/nginx.conf",
+        "lines": [
+         "[example: made up]",
+         "    ssl_ecdh_curve X25519:prime256v1;"
+        ],
+        "exit": 0,
+        "role": "evidence"
+       }
+      ],
+      "proven": false,
+      "product": "nginx",
+      "version": "1.26.0",
+      "takes": "Change one line in nginx.conf. Reload."
+     }
+    },
+    {
+     "port": 4443,
+     "proto": "tls",
+     "state": "unread",
+     "reason": "the connection was refused (nothing listens on this port)",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "connection refused"
+      },
+      "classical_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "connection refused"
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "openssl s_client -connect web-01.example:4443 -servername web-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect web-01.example:4443 -servername web-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00"
+     },
+     "certificate": null,
+     "diagnosis": null
+    }
+   ]
+  },
+  {
+   "name": "mail-01.example",
+   "address": "mail-01.example",
+   "access": true,
+   "product": "Postfix",
+   "version": "3.10.13",
+   "diagnosis_run": {
+    "ran": true,
+    "end_reason": "finished",
+    "turns": 9,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 6,
+    "refused": 0,
+    "model": "example (no model was run)"
+   },
+   "ports": [
+    {
+     "port": 25,
+     "proto": "smtp",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail-01.example:25 -servername mail-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp </dev/null",
+      "repeat_classical": "openssl s_client -connect mail-01.example:25 -servername mail-01.example -showcerts -groups X25519:P-256:P-384 -starttls smtp </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "620168559e6ab4bf7bb0b32ae865910bfc7e9521f4b5d4642f11bda8478b1d24",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "postconf -d | grep -i eecdh",
+        "lines": [
+         "[example: made up]",
+         "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1"
+        ],
+        "exit": 0,
+        "role": "evidence"
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 465,
+     "proto": "tls",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail-01.example:465 -servername mail-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail-01.example:465 -servername mail-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "620168559e6ab4bf7bb0b32ae865910bfc7e9521f4b5d4642f11bda8478b1d24",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "postconf -d | grep -i eecdh",
+        "lines": [
+         "[example: made up]",
+         "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1"
+        ],
+        "exit": 0,
+        "role": "evidence"
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 587,
+     "proto": "smtp",
+     "state": "setting",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail-01.example:587 -servername mail-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls smtp </dev/null",
+      "repeat_classical": "openssl s_client -connect mail-01.example:587 -servername mail-01.example -showcerts -groups X25519:P-256:P-384 -starttls smtp </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "620168559e6ab4bf7bb0b32ae865910bfc7e9521f4b5d4642f11bda8478b1d24",
+     "diagnosis": {
+      "answer": "setting",
+      "serves": "Postfix 3.10.13",
+      "tls_library": "OpenSSL 3.5.x",
+      "blocked_by": "The built-in group list of Postfix has no hybrid group.",
+      "fix": {
+       "kind": "setting",
+       "file": "/etc/postfix/main.cf",
+       "now": "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1",
+       "then": "tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1",
+       "applies_by": "reload",
+       "now_in_evidence": null
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "postconf -d | grep -i eecdh",
+        "lines": [
+         "[example: made up]",
+         "tls_eecdh_auto_curves = X25519 X448 prime256v1 secp384r1 secp521r1"
+        ],
+        "exit": 0,
+        "role": "evidence"
+       }
+      ],
+      "proven": false,
+      "product": "Postfix",
+      "version": "3.10.13",
+      "takes": "Change one line in main.cf. Reload."
+     }
+    },
+    {
+     "port": 143,
+     "proto": "imap",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail-01.example:143 -servername mail-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls imap </dev/null",
+      "repeat_classical": "openssl s_client -connect mail-01.example:143 -servername mail-01.example -showcerts -groups X25519:P-256:P-384 -starttls imap </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "620168559e6ab4bf7bb0b32ae865910bfc7e9521f4b5d4642f11bda8478b1d24",
+     "diagnosis": null
+    },
+    {
+     "port": 993,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect mail-01.example:993 -servername mail-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect mail-01.example:993 -servername mail-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "620168559e6ab4bf7bb0b32ae865910bfc7e9521f4b5d4642f11bda8478b1d24",
+     "diagnosis": null
+    }
+   ]
+  },
+  {
+   "name": "vpn-gw.example",
+   "address": "vpn-gw.example",
+   "access": true,
+   "product": "Jetty",
+   "version": "9.4.54",
+   "diagnosis_run": {
+    "ran": true,
+    "end_reason": "finished",
+    "turns": 9,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 6,
+    "refused": 0,
+    "model": "example (no model was run)"
+   },
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect vpn-gw.example:443 -servername vpn-gw.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect vpn-gw.example:443 -servername vpn-gw.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "09cf91d3328f0c0f330fb64ef1929bfdf2c939e1a60f019ae6c11179ac47aadd",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "Jetty 9.4.54",
+      "tls_library": "Java 11.0.21 (SunJSSE)",
+      "blocked_by": "Java 11 has no hybrid group.",
+      "fix": {
+       "kind": "release",
+       "part": "Java 11.0.21",
+       "release": "Java 24 or newer"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "java -version 2>&1",
+        "lines": [
+         "[example: made up]",
+         "openjdk version \"11.0.21\" 2023-10-17"
+        ],
+        "exit": 0,
+        "role": "evidence"
+       }
+      ],
+      "proven": false,
+      "product": "Jetty",
+      "version": "9.4.54",
+      "takes": "Linked to Java 11.0.21. Java 24 or newer can."
+     }
+    }
+   ]
+  },
+  {
+   "name": "crm-02.example",
+   "address": "crm-02.example",
+   "access": true,
+   "product": "CRM appliance firmware",
+   "version": "4.2",
+   "diagnosis_run": {
+    "ran": true,
+    "end_reason": "finished",
+    "turns": 9,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 6,
+    "refused": 0,
+    "model": "example (no model was run)"
+   },
+   "ports": [
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "cannot",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect crm-02.example:8443 -servername crm-02.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect crm-02.example:8443 -servername crm-02.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "b59cb7569e542504c4f2cdf7b06605ac3813a8eadd890d01639803e12e4a2b69",
+     "diagnosis": {
+      "answer": "cannot",
+      "serves": "CRM appliance firmware 4.2",
+      "tls_library": "a vendor TLS stack with no version shown",
+      "blocked_by": "The firmware has a fixed list of groups and no setting for it.",
+      "fix": {
+       "kind": "front",
+       "blocks": "The firmware has a fixed list of groups and no setting for it.",
+       "front": "a TLS front"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "cat /opt/crm/doc/tls.txt",
+        "lines": [
+         "[example: made up]",
+         "Supported groups: x25519, secp256r1 (fixed in firmware)"
+        ],
+        "exit": 0,
+        "role": "evidence"
+       }
+      ],
+      "proven": false,
+      "product": "CRM appliance firmware",
+      "version": "4.2",
+      "takes": "No release does it. Needs a TLS front."
+     }
+    }
+   ]
+  },
+  {
+   "name": "print-01.example",
+   "address": "print-01.example",
+   "access": true,
+   "product": "cupsd",
+   "version": "2.4.7",
+   "diagnosis_run": {
+    "ran": true,
+    "end_reason": "finished",
+    "turns": 9,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 6,
+    "refused": 0,
+    "model": "example (no model was run)"
+   },
+   "ports": [
+    {
+     "port": 631,
+     "proto": "tls",
+     "state": "update",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect print-01.example:631 -servername print-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect print-01.example:631 -servername print-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "ebb1d7f8d2be54c3ef26009d89349705c5eabd90688811bc1134887cdd86b112",
+     "diagnosis": {
+      "answer": "update",
+      "serves": "cupsd 2.4.7",
+      "tls_library": "GnuTLS 3.7.3",
+      "blocked_by": "GnuTLS 3.7.3 has no hybrid group.",
+      "fix": {
+       "kind": "release",
+       "part": "GnuTLS 3.7.3",
+       "release": "CUPS built on OpenSSL 3.5"
+      },
+      "evidence": [
+       {
+        "n": 1,
+        "command": "readelf -d /usr/sbin/cupsd | grep NEEDED | grep -i tls",
+        "lines": [
+         "[example: made up]",
+         " 0x0000000000000001 (NEEDED)             Shared library: [libgnutls.so.30]"
+        ],
+        "exit": 0,
+        "role": "evidence"
+       }
+      ],
+      "proven": false,
+      "product": "cupsd",
+      "version": "2.4.7",
+      "takes": "Linked to GnuTLS 3.7.3. CUPS built on OpenSSL 3.5 can."
+     }
+    }
+   ]
+  },
+  {
+   "name": "files-01.example",
+   "address": "files-01.example",
+   "access": false,
+   "product": null,
+   "version": null,
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "not-asked",
+    "note": "no read-only login was given for this system"
+   },
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect files-01.example:443 -servername files-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect files-01.example:443 -servername files-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "cafdd46cb1c0cc8862b70ac7a6655d048f2188f1d77e81c9b444b9f56a3e2440",
+     "diagnosis": null
+    }
+   ]
+  },
+  {
+   "name": "docs-01.example",
+   "address": "docs-01.example",
+   "access": true,
+   "product": null,
+   "version": null,
+   "diagnosis_run": {
+    "ran": true,
+    "end_reason": "finished",
+    "turns": 9,
+    "cost_usd": 0.0,
+    "seconds": 0.0,
+    "commands": 6,
+    "refused": 0,
+    "model": "example (no model was run)"
+   },
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "pq",
+     "reason": null,
+     "outside": {
+      "hybrid_only": {
+       "session": true,
+       "group": "X25519MLKEM768",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": "X25519MLKEM768",
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect docs-01.example:443 -servername docs-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect docs-01.example:443 -servername docs-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "37400a9811d758820c4c8e5a8a406be4d01ff1bf4374f7a53f810a4932b5a983",
+     "diagnosis": null
+    }
+   ]
+  }
+ ],
+ "certificates": [
+  {
+   "sha256": "09cf91d3328f0c0f330fb64ef1929bfdf2c939e1a60f019ae6c11179ac47aadd",
+   "subject": "CN=vpn.example",
+   "issuer": "CN=Example Public CA R1, O=Example Trust",
+   "serial": "09cf91d3328f0c0f330f",
+   "not_before": "2026-09-02T13:00:00+00:00",
+   "not_after": "2026-12-01T13:00:00+00:00",
+   "days_left": -5,
+   "lifetime_days": 90,
+   "names": [
+    "vpn.example",
+    "vpn-gw.example"
+   ],
+   "name_checked": "vpn-gw.example",
+   "name_matches": true,
+   "trust": "public",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "vpn-gw.example",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": "/opt/gateway/tls/server.pem",
+      "applies_by": "restart",
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[example: made up]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[example: made up]",
+         "no crontab for root"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+        "lines": [
+         "[example: made up]",
+         "(no match)"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 4,
+        "command": "ls -l /opt/gateway/tls",
+        "lines": [
+         "[example: made up]",
+         "-rw-r--r-- 1 root root 2174 Nov  9 14:02 server.pem"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": "/opt/gateway/tls/server.pem",
+    "applies_by": "restart",
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[example: made up]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[example: made up]",
+       "no crontab for root"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+      "lines": [
+       "[example: made up]",
+       "(no match)"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 4,
+      "command": "ls -l /opt/gateway/tls",
+      "lines": [
+       "[example: made up]",
+       "-rw-r--r-- 1 root root 2174 Nov  9 14:02 server.pem"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system. The file is /opt/gateway/tls/server.pem. A restart makes the service use a new one.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "vpn-gw.example",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "public",
+    "source": "CA/Browser Forum ballot SC-081v3 (and the baseline requirements before it)",
+    "max_days_now": 200,
+    "per_year_now": 2,
+    "later": [
+     {
+      "from": "2027-03-15",
+      "max_days": 100,
+      "per_year": 4
+     },
+     {
+      "from": "2029-03-15",
+      "max_days": 47,
+      "per_year": 8
+     }
+    ],
+    "sentence": "A new public certificate lives at most 200 days today, 100 days if issued from 15 March 2027 and 47 days if issued from 15 March 2029. That is about 2, 4 and 8 replacements a year."
+   },
+   "state": "expired",
+   "means": "Public. About 4 replacements a year from 15 Mar 2027."
+  },
+  {
+   "sha256": "620168559e6ab4bf7bb0b32ae865910bfc7e9521f4b5d4642f11bda8478b1d24",
+   "subject": "CN=mail.example",
+   "issuer": "CN=Example Internal CA, O=Example",
+   "serial": "620168559e6ab4bf7bb0",
+   "not_before": "2025-12-14T14:00:00+00:00",
+   "not_after": "2026-12-14T14:00:00+00:00",
+   "days_left": 8,
+   "lifetime_days": 365,
+   "names": [
+    "mail.example",
+    "mail-01.example"
+   ],
+   "name_checked": "mail-01.example",
+   "name_matches": true,
+   "trust": "internal",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "mail-01.example",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": "/etc/ssl/mail/mail.crt",
+      "applies_by": "reload",
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[example: made up]",
+         "NEXT  LEFT  LAST  PASSED  UNIT  ACTIVATES",
+         "Sun 2026-12-06 14:00:00 UTC 4h - - logrotate.timer logrotate.service",
+         "1 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[example: made up]",
+         "no crontab for ops"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+        "lines": [
+         "[example: made up]",
+         "(no match)"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 4,
+        "command": "ls -l /etc/ssl/mail",
+        "lines": [
+         "[example: made up]",
+         "-rw-r--r-- 1 root root 2174 Nov  9 14:02 mail.crt"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": "/etc/ssl/mail/mail.crt",
+    "applies_by": "reload",
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[example: made up]",
+       "NEXT  LEFT  LAST  PASSED  UNIT  ACTIVATES",
+       "Sun 2026-12-06 14:00:00 UTC 4h - - logrotate.timer logrotate.service",
+       "1 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[example: made up]",
+       "no crontab for ops"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+      "lines": [
+       "[example: made up]",
+       "(no match)"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 4,
+      "command": "ls -l /etc/ssl/mail",
+      "lines": [
+       "[example: made up]",
+       "-rw-r--r-- 1 root root 2174 Nov  9 14:02 mail.crt"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system. The file is /etc/ssl/mail/mail.crt. A reload makes the service use a new one.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "mail-01.example",
+     "ports": [
+      25,
+      465,
+      587,
+      143,
+      993
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 365,
+    "sentence": "Your own rules set the lifetime. This one lives 365 days."
+   },
+   "state": "soon",
+   "means": "Internal CA. Lives 365 days."
+  },
+  {
+   "sha256": "48d49f94e5945b86fc12c4d8e5ffefcf4284db408a18de7330b7f2b1444843fa",
+   "subject": "CN=www.shop.example",
+   "issuer": "CN=Example Public CA R1, O=Example Trust",
+   "serial": "48d49f94e5945b86fc12",
+   "not_before": "2026-10-22T13:00:00+00:00",
+   "not_after": "2027-01-20T13:00:00+00:00",
+   "days_left": 45,
+   "lifetime_days": 90,
+   "names": [
+    "www.shop.example",
+    "shop.example",
+    "web-01.example"
+   ],
+   "name_checked": "web-01.example",
+   "name_matches": true,
+   "trust": "public",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "web-01.example",
+      "answer": "auto",
+      "reason": null,
+      "how": "certbot, certbot.timer, twice a day",
+      "mechanism": "certbot",
+      "starts_by": "certbot.timer, twice a day",
+      "cert_file": "/etc/letsencrypt/live/www.shop.example/cert.pem",
+      "applies_by": "reload",
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[example: made up]",
+         "NEXT                        LEFT     LAST                        PASSED   UNIT           ACTIVATES",
+         "Sun 2026-12-06 14:41:00 UTC 4h 41min Sun 2026-12-06 02:37:00 UTC 7h ago   certbot.timer  certbot.service",
+         "1 timers listed."
+        ],
+        "exit": 0,
+        "role": "client"
+       },
+       {
+        "n": 2,
+        "command": "cat /etc/letsencrypt/renewal/www.shop.example.conf",
+        "lines": [
+         "[example: made up]",
+         "# renew_before_expiry = 30 days",
+         "authenticator = nginx",
+         "cert = /etc/letsencrypt/live/www.shop.example/cert.pem",
+         "chain = /etc/letsencrypt/live/www.shop.example/chain.pem"
+        ],
+        "exit": 0,
+        "role": "client"
+       },
+       {
+        "n": 3,
+        "command": "openssl x509 -in /etc/letsencrypt/live/www.shop.example/cert.pem -noout -fingerprint -sha256",
+        "lines": [
+         "[example: made up]",
+         "sha256 Fingerprint=48:D4:9F:94:E5:94:5B:86:FC:12:C4:D8:E5:FF:EF:CF:42:84:DB:40:8A:18:DE:73:30:B7:F2:B1:44:48:43:FA"
+        ],
+        "exit": 0,
+        "role": "fingerprint"
+       },
+       {
+        "n": 4,
+        "command": "journalctl -u certbot.service -n 4 --no-pager",
+        "lines": [
+         "[example: made up]",
+         "Dec 06 02:37:02 web-01 certbot[411]: Certificate not yet due for renewal",
+         "Dec 06 02:37:02 web-01 certbot[411]: No renewals were attempted."
+        ],
+        "exit": 0,
+        "role": "last run"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "auto",
+    "reason": null,
+    "mechanism": "certbot",
+    "starts_by": "certbot.timer, twice a day",
+    "cert_file": "/etc/letsencrypt/live/www.shop.example/cert.pem",
+    "applies_by": "reload",
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[example: made up]",
+       "NEXT                        LEFT     LAST                        PASSED   UNIT           ACTIVATES",
+       "Sun 2026-12-06 14:41:00 UTC 4h 41min Sun 2026-12-06 02:37:00 UTC 7h ago   certbot.timer  certbot.service",
+       "1 timers listed."
+      ],
+      "exit": 0,
+      "role": "client"
+     },
+     {
+      "n": 2,
+      "command": "cat /etc/letsencrypt/renewal/www.shop.example.conf",
+      "lines": [
+       "[example: made up]",
+       "# renew_before_expiry = 30 days",
+       "authenticator = nginx",
+       "cert = /etc/letsencrypt/live/www.shop.example/cert.pem",
+       "chain = /etc/letsencrypt/live/www.shop.example/chain.pem"
+      ],
+      "exit": 0,
+      "role": "client"
+     },
+     {
+      "n": 3,
+      "command": "openssl x509 -in /etc/letsencrypt/live/www.shop.example/cert.pem -noout -fingerprint -sha256",
+      "lines": [
+       "[example: made up]",
+       "sha256 Fingerprint=48:D4:9F:94:E5:94:5B:86:FC:12:C4:D8:E5:FF:EF:CF:42:84:DB:40:8A:18:DE:73:30:B7:F2:B1:44:48:43:FA"
+      ],
+      "exit": 0,
+      "role": "fingerprint"
+     },
+     {
+      "n": 4,
+      "command": "journalctl -u certbot.service -n 4 --no-pager",
+      "lines": [
+       "[example: made up]",
+       "Dec 06 02:37:02 web-01 certbot[411]: Certificate not yet due for renewal",
+       "Dec 06 02:37:02 web-01 certbot[411]: No renewals were attempted."
+      ],
+      "exit": 0,
+      "role": "last run"
+     }
+    ],
+    "how": "certbot, certbot.timer, twice a day",
+    "means": "The system gets a new certificate by itself.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "web-01.example",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "public",
+    "source": "CA/Browser Forum ballot SC-081v3 (and the baseline requirements before it)",
+    "max_days_now": 200,
+    "per_year_now": 2,
+    "later": [
+     {
+      "from": "2027-03-15",
+      "max_days": 100,
+      "per_year": 4
+     },
+     {
+      "from": "2029-03-15",
+      "max_days": 47,
+      "per_year": 8
+     }
+    ],
+    "sentence": "A new public certificate lives at most 200 days today, 100 days if issued from 15 March 2027 and 47 days if issued from 15 March 2029. That is about 2, 4 and 8 replacements a year."
+   },
+   "state": "auto",
+   "means": "Public. About 4 replacements a year from 15 Mar 2027."
+  },
+  {
+   "sha256": "37400a9811d758820c4c8e5a8a406be4d01ff1bf4374f7a53f810a4932b5a983",
+   "subject": "CN=www.docs.example",
+   "issuer": "CN=Example Public CA R1, O=Example Trust",
+   "serial": "37400a9811d758820c4c",
+   "not_before": "2026-11-04T16:00:00+00:00",
+   "not_after": "2027-02-02T16:00:00+00:00",
+   "days_left": 58,
+   "lifetime_days": 90,
+   "names": [
+    "www.docs.example"
+   ],
+   "name_checked": "docs-01.example",
+   "name_matches": false,
+   "trust": "public",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "docs-01.example",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": "/srv/docs/tls/fullchain.pem",
+      "applies_by": "reload",
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[example: made up]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[example: made up]",
+         "no crontab for deploy"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+        "lines": [
+         "[example: made up]",
+         "(no match)"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 4,
+        "command": "ls -l /srv/docs/tls",
+        "lines": [
+         "[example: made up]",
+         "-rw-r--r-- 1 root root 2174 Nov  9 14:02 fullchain.pem"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": "/srv/docs/tls/fullchain.pem",
+    "applies_by": "reload",
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[example: made up]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[example: made up]",
+       "no crontab for deploy"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+      "lines": [
+       "[example: made up]",
+       "(no match)"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 4,
+      "command": "ls -l /srv/docs/tls",
+      "lines": [
+       "[example: made up]",
+       "-rw-r--r-- 1 root root 2174 Nov  9 14:02 fullchain.pem"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system. The file is /srv/docs/tls/fullchain.pem. A reload makes the service use a new one.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "docs-01.example",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "name_mismatch",
+     "words": "Name does not match.",
+     "long": "The name the tool connected with is not on the certificate."
+    }
+   ],
+   "schedule": {
+    "kind": "public",
+    "source": "CA/Browser Forum ballot SC-081v3 (and the baseline requirements before it)",
+    "max_days_now": 200,
+    "per_year_now": 2,
+    "later": [
+     {
+      "from": "2027-03-15",
+      "max_days": 100,
+      "per_year": 4
+     },
+     {
+      "from": "2029-03-15",
+      "max_days": 47,
+      "per_year": 8
+     }
+    ],
+    "sentence": "A new public certificate lives at most 200 days today, 100 days if issued from 15 March 2027 and 47 days if issued from 15 March 2029. That is about 2, 4 and 8 replacements a year."
+   },
+   "state": "manual",
+   "means": "Public. About 4 replacements a year from 15 Mar 2027. Name does not match."
+  },
+  {
+   "sha256": "b59cb7569e542504c4f2cdf7b06605ac3813a8eadd890d01639803e12e4a2b69",
+   "subject": "CN=crm.example",
+   "issuer": "CN=Example Public CA R1, O=Example Trust",
+   "serial": "b59cb7569e542504c4f2",
+   "not_before": "2026-11-17T19:00:00+00:00",
+   "not_after": "2027-02-15T19:00:00+00:00",
+   "days_left": 71,
+   "lifetime_days": 90,
+   "names": [
+    "crm.example",
+    "crm-02.example"
+   ],
+   "name_checked": "crm-02.example",
+   "name_matches": true,
+   "trust": "public",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "crm-02.example",
+      "answer": "stale",
+      "reason": "the file the renewal client manages holds a different certificate than the one served",
+      "how": "certbot, certbot.timer, twice a day (not working)",
+      "mechanism": "certbot",
+      "starts_by": "certbot.timer, twice a day",
+      "cert_file": "/etc/letsencrypt/live/crm.example/cert.pem",
+      "applies_by": null,
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[example: made up]",
+         "NEXT                        LEFT     LAST                        PASSED   UNIT           ACTIVATES",
+         "Sun 2026-12-06 14:41:00 UTC 4h 41min Sun 2026-12-06 02:37:00 UTC 7h ago   certbot.timer  certbot.service",
+         "1 timers listed."
+        ],
+        "exit": 0,
+        "role": "client"
+       },
+       {
+        "n": 2,
+        "command": "cat /etc/letsencrypt/renewal/crm.example.conf",
+        "lines": [
+         "[example: made up]",
+         "# renew_before_expiry = 30 days",
+         "authenticator = nginx",
+         "cert = /etc/letsencrypt/live/crm.example/cert.pem",
+         "chain = /etc/letsencrypt/live/crm.example/chain.pem"
+        ],
+        "exit": 0,
+        "role": "client"
+       },
+       {
+        "n": 3,
+        "command": "openssl x509 -in /etc/letsencrypt/live/crm.example/cert.pem -noout -fingerprint -sha256",
+        "lines": [
+         "[example: made up]",
+         "sha256 Fingerprint=E2:2F:B9:F7:C5:33:96:45:47:95:B0:6D:42:E3:DF:E2:1A:EC:F1:C3:0D:88:D3:36:55:6B:94:0A:3B:9A:2B:7C"
+        ],
+        "exit": 0,
+        "role": "fingerprint"
+       },
+       {
+        "n": 4,
+        "command": "journalctl -u certbot.service -n 3 --no-pager",
+        "lines": [
+         "[example: made up]",
+         "Dec 06 02:37:09 crm-02 certbot[388]: Certificate not yet due for renewal"
+        ],
+        "exit": 0,
+        "role": "last run"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "stale",
+    "reason": "the file the renewal client manages holds a different certificate than the one served",
+    "mechanism": "certbot",
+    "starts_by": "certbot.timer, twice a day",
+    "cert_file": "/etc/letsencrypt/live/crm.example/cert.pem",
+    "applies_by": null,
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[example: made up]",
+       "NEXT                        LEFT     LAST                        PASSED   UNIT           ACTIVATES",
+       "Sun 2026-12-06 14:41:00 UTC 4h 41min Sun 2026-12-06 02:37:00 UTC 7h ago   certbot.timer  certbot.service",
+       "1 timers listed."
+      ],
+      "exit": 0,
+      "role": "client"
+     },
+     {
+      "n": 2,
+      "command": "cat /etc/letsencrypt/renewal/crm.example.conf",
+      "lines": [
+       "[example: made up]",
+       "# renew_before_expiry = 30 days",
+       "authenticator = nginx",
+       "cert = /etc/letsencrypt/live/crm.example/cert.pem",
+       "chain = /etc/letsencrypt/live/crm.example/chain.pem"
+      ],
+      "exit": 0,
+      "role": "client"
+     },
+     {
+      "n": 3,
+      "command": "openssl x509 -in /etc/letsencrypt/live/crm.example/cert.pem -noout -fingerprint -sha256",
+      "lines": [
+       "[example: made up]",
+       "sha256 Fingerprint=E2:2F:B9:F7:C5:33:96:45:47:95:B0:6D:42:E3:DF:E2:1A:EC:F1:C3:0D:88:D3:36:55:6B:94:0A:3B:9A:2B:7C"
+      ],
+      "exit": 0,
+      "role": "fingerprint"
+     },
+     {
+      "n": 4,
+      "command": "journalctl -u certbot.service -n 3 --no-pager",
+      "lines": [
+       "[example: made up]",
+       "Dec 06 02:37:09 crm-02 certbot[388]: Certificate not yet due for renewal"
+      ],
+      "exit": 0,
+      "role": "last run"
+     }
+    ],
+    "how": "certbot, certbot.timer, twice a day (not working)",
+    "means": "A renewal is set up, but it is not working: the file the renewal client manages holds a different certificate than the one served.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "crm-02.example",
+     "ports": [
+      8443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "public",
+    "source": "CA/Browser Forum ballot SC-081v3 (and the baseline requirements before it)",
+    "max_days_now": 200,
+    "per_year_now": 2,
+    "later": [
+     {
+      "from": "2027-03-15",
+      "max_days": 100,
+      "per_year": 4
+     },
+     {
+      "from": "2029-03-15",
+      "max_days": 47,
+      "per_year": 8
+     }
+    ],
+    "sentence": "A new public certificate lives at most 200 days today, 100 days if issued from 15 March 2027 and 47 days if issued from 15 March 2029. That is about 2, 4 and 8 replacements a year."
+   },
+   "state": "stale",
+   "means": "Public. About 4 replacements a year from 15 Mar 2027."
+  },
+  {
+   "sha256": "cafdd46cb1c0cc8862b70ac7a6655d048f2188f1d77e81c9b444b9f56a3e2440",
+   "subject": "CN=files.example",
+   "issuer": "CN=Example Public CA R1, O=Example Trust",
+   "serial": "cafdd46cb1c0cc8862b7",
+   "not_before": "2027-01-02T12:00:00+00:00",
+   "not_after": "2027-04-02T12:00:00+00:00",
+   "days_left": 117,
+   "lifetime_days": 90,
+   "names": [
+    "files.example",
+    "files-01.example"
+   ],
+   "name_checked": "files-01.example",
+   "name_matches": true,
+   "trust": "public",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha256WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "files-01.example",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
+     }
+    ],
+    "answer": "unread",
+    "reason": "no read-only login was given for this system",
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": null,
+    "applies_by": null,
+    "evidence": [],
+    "how": "not read",
+    "means": "How this certificate is replaced was not read: no read-only login was given for this system.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "files-01.example",
+     "ports": [
+      443
+     ]
+    }
+   ],
+   "flags": [],
+   "schedule": {
+    "kind": "public",
+    "source": "CA/Browser Forum ballot SC-081v3 (and the baseline requirements before it)",
+    "max_days_now": 200,
+    "per_year_now": 2,
+    "later": [
+     {
+      "from": "2027-03-15",
+      "max_days": 100,
+      "per_year": 4
+     },
+     {
+      "from": "2029-03-15",
+      "max_days": 47,
+      "per_year": 8
+     }
+    ],
+    "sentence": "A new public certificate lives at most 200 days today, 100 days if issued from 15 March 2027 and 47 days if issued from 15 March 2029. That is about 2, 4 and 8 replacements a year."
+   },
+   "state": "unread",
+   "means": "Public. About 4 replacements a year from 15 Mar 2027."
+  },
+  {
+   "sha256": "ebb1d7f8d2be54c3ef26009d89349705c5eabd90688811bc1134887cdd86b112",
+   "subject": "CN=print-01.example",
+   "issuer": "CN=print-01.example",
+   "serial": "ebb1d7f8d2be54c3ef26",
+   "not_before": "2020-03-12T10:00:00+00:00",
+   "not_after": "2030-03-10T10:00:00+00:00",
+   "days_left": 1190,
+   "lifetime_days": 3650,
+   "names": [
+    "print-01.example"
+   ],
+   "name_checked": "print-01.example",
+   "name_matches": true,
+   "trust": "self-signed",
+   "trust_reason": null,
+   "key": "RSA 2048",
+   "key_type": "RSA",
+   "key_bits": 2048,
+   "signature": "sha1WithRSAEncryption",
+   "renewal": {
+    "by_system": [
+     {
+      "system": "print-01.example",
+      "answer": "manual",
+      "reason": null,
+      "how": "no automation found",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": "/etc/cups/ssl/print-01.example.crt",
+      "applies_by": "restart",
+      "evidence": [
+       {
+        "n": 1,
+        "command": "systemctl list-timers --all --no-pager",
+        "lines": [
+         "[example: made up]",
+         "0 timers listed."
+        ],
+        "exit": 0,
+        "role": "looked"
+       },
+       {
+        "n": 2,
+        "command": "crontab -l",
+        "lines": [
+         "[example: made up]",
+         "no crontab for lp"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 3,
+        "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+        "lines": [
+         "[example: made up]",
+         "(no match)"
+        ],
+        "exit": 1,
+        "role": "looked"
+       },
+       {
+        "n": 4,
+        "command": "ls -l /etc/cups/ssl",
+        "lines": [
+         "[example: made up]",
+         "-rw-r--r-- 1 root root 2174 Nov  9 14:02 print-01.example.crt"
+        ],
+        "exit": 0,
+        "role": "looked"
+       }
+      ],
+      "ran": true
+     }
+    ],
+    "answer": "manual",
+    "reason": null,
+    "mechanism": null,
+    "starts_by": null,
+    "cert_file": "/etc/cups/ssl/print-01.example.crt",
+    "applies_by": "restart",
+    "evidence": [
+     {
+      "n": 1,
+      "command": "systemctl list-timers --all --no-pager",
+      "lines": [
+       "[example: made up]",
+       "0 timers listed."
+      ],
+      "exit": 0,
+      "role": "looked"
+     },
+     {
+      "n": 2,
+      "command": "crontab -l",
+      "lines": [
+       "[example: made up]",
+       "no crontab for lp"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 3,
+      "command": "grep -r -i -E 'certbot|acme|lego' /etc/cron.d /etc/cron.daily /etc/systemd/system",
+      "lines": [
+       "[example: made up]",
+       "(no match)"
+      ],
+      "exit": 1,
+      "role": "looked"
+     },
+     {
+      "n": 4,
+      "command": "ls -l /etc/cups/ssl",
+      "lines": [
+       "[example: made up]",
+       "-rw-r--r-- 1 root root 2174 Nov  9 14:02 print-01.example.crt"
+      ],
+      "exit": 0,
+      "role": "looked"
+     }
+    ],
+    "how": "no automation found",
+    "means": "No renewal automation was found. A person has to put the next certificate on this system. The file is /etc/cups/ssl/print-01.example.crt. A restart makes the service use a new one.",
+    "proven": false
+   },
+   "served_on": [
+    {
+     "system": "print-01.example",
+     "ports": [
+      631
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "key": "sha1",
+     "words": "SHA-1 signature.",
+     "long": "The signature uses SHA-1."
+    }
+   ],
+   "schedule": {
+    "kind": "own",
+    "source": null,
+    "lifetime_days": 3650,
+    "sentence": "Your own rules set the lifetime. This one lives 3650 days."
+   },
+   "state": "manual",
+   "means": "Self-signed. Lives 3650 days. SHA-1 signature."
+  }
+ ],
+ "how_read": {
+  "readonly_sha256": null,
+  "model": "example (no model was run)",
+  "diagnosis_cost_usd": 0.0,
+  "diagnosis_ran": true,
+  "trust_file": "internal-ca.pem",
+  "connections_per_tls_port": 2,
+  "connections_per_ssh_port": 4,
+  "host_keys": {
+   "mode": "not-used",
+   "file": null,
+   "accepted": []
+  },
+  "note": "This is an example made by hand. The numbers, states, sentences and summaries are computed by the tool from the lists in this file. The systems, the evidence lines and the fingerprints are made up."
+ },
+ "example": true
+}

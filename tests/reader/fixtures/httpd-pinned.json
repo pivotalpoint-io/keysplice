@@ -1,0 +1,84 @@
+{
+ "reader": "pqread 1.0",
+ "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+ "host": "httpd.lab.test",
+ "port": 443,
+ "proto": "tls",
+ "servername": "httpd.lab.test",
+ "read_at": "2026-12-06T11:39:09.644149+00:00",
+ "reachable": true,
+ "classical_only": {
+  "session": true,
+  "tls": "TLSv1.3",
+  "cipher": "TLS_AES_256_GCM_SHA384",
+  "group": "X25519",
+  "error": null,
+  "hybrid": false
+ },
+ "classical_ok": true,
+ "hybrid_only": {
+  "session": false,
+  "tls": null,
+  "cipher": null,
+  "group": null,
+  "error": "alert handshake failure",
+  "hybrid": false
+ },
+ "post_quantum": false,
+ "post_quantum_group": null,
+ "hybrid_each": {
+  "X25519MLKEM768": {
+   "session": false,
+   "tls": null,
+   "cipher": null,
+   "group": null,
+   "error": "alert handshake failure",
+   "hybrid": false
+  },
+  "SecP256r1MLKEM768": {
+   "session": false,
+   "tls": null,
+   "cipher": null,
+   "group": null,
+   "error": "alert handshake failure",
+   "hybrid": false
+  },
+  "SecP384r1MLKEM1024": {
+   "session": false,
+   "tls": null,
+   "cipher": null,
+   "group": null,
+   "error": "alert handshake failure",
+   "hybrid": false
+  }
+ },
+ "default": {
+  "session": true,
+  "tls": "TLSv1.3",
+  "cipher": "TLS_AES_256_GCM_SHA384",
+  "group": "X25519",
+  "error": null,
+  "hybrid": false
+ },
+ "certificate": {
+  "sha256": "7dc1d081783dba4fc8272f1a4c6de548b1ec3b16c155524a90a226eb2390ee17",
+  "subject": "O=Keysplice Lab (throwaway), CN=httpd.lab.test",
+  "issuer": "O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA",
+  "serial": "29724c92661b8616cc65fe9178db6511a95f44f6",
+  "not_after": "2027-02-04T11:39:08+00:00",
+  "days_left": 59,
+  "expired": false,
+  "not_before": "2026-11-06T11:39:08+00:00",
+  "chain_valid": true,
+  "verify": "OK"
+ },
+ "summary": "classical: a hybrid-only client gets no session; certificate good until 2027-02-04 (59 days left)",
+ "_raw": {
+  "classical_only": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:O=Keysplice Lab (throwaway), CN=httpd.lab.test\n   i:O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Nov  6 11:39:08 2026 GMT; NotAfter: Feb  4 11:39:08 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDrjCCApagAwIBAgIUKXJMkmYbhhbMZf6ReNtlEalfRPYwDQYJKoZIhvcNAQEL\nBQAwRzEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5KTEhMB8GA1UE\nAwwYS2V5c3BsaWNlIExhYiBJc3N1aW5nIENBMB4XDTI2MTEwNjExMzkwOFoXDTI3\nMDIwNDExMzkwOFowPTEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5\nKTEXMBUGA1UEAwwOaHR0cGQubGFiLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IB\nDwAwggEKAoIBAQC7YmO7ljfOh9UQOmnXulvR+JGY1yTDWu8KAqUBdqXy09OohH/E\nCp2Jjxrp1kNOloL5qigU7Q6LRIgpPjOef92UgrrnXyDF1mHIxFyRsgzvGs0XGG3U\nR3bltyw4ht1iO+vFeY5YevTFybm7uLJ5BwIlcnvcaZfK5q2WK+K43zh5/7oZQ5HS\n+NvXyO6WWN1aJwbRdgev1arjPMroUxq9ZqNU+Nz8HjBztySjuDt0OCuvlrMcX5SP\nbRI/lodhKDUG/WpNE8YbGGVoUocE0hilY0HzEXysdE0v6Qwmjo+07x+GMUvkCCVh\nRHsbzPGgGpiqdsMAQDabDBR+6qQ+R/32LGDJAgMBAAGjgZswgZgwGQYDVR0RBBIw\nEIIOaHR0cGQubGFiLnRlc3QwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCBaAw\nHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMB0GA1UdDgQWBBQForBAVQ9Y\nGkLbBlkGgUrygONPqzAfBgNVHSMEGDAWgBRZ49XuXbk4BQvEl2SZvVAxYt78fDAN\nBgkqhkiG9w0BAQsFAAOCAQEATw9WrFdSkarhI1yH5SNWO4zDeIw5MCPMBoFBQHgA\nwCTxnyBMt4ALTBEQdNo08vmudVlHAVPFJeMJGE5FpK5htLBRWKe+ibrZ+d0DGfp2\n+YcJEeAJvDDCzLfaX+Z2liAPt8EI/blzEEV4ytOJHWZZGoBoAG8Fu1+u9cHUffaH\nSwHSaEeRWjS602uuCmAanIgkWPlnNsRIYE5MNKwrakoSBUJRNn9/ROEhAP3XiI2Q\nEmlcPBk0ZJDxe+T9jdy2KqpvJOkvQmZP3jPJcHtyyYOB8eyzQeVMPK7x5NRGbtTi\nKX75V2ejxP4UFeTSk01dLa99VQxH+3fvqBofIgugoH30xg==\n-----END CERTIFICATE-----\n 1 s:O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\n   i:O=Keysplice Lab (throwaway), CN=Keysplice Lab Root CA\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Dec  5 10:40:49 2026 GMT; NotAfter: Feb 21 10:40:49 2035 GMT\n-----BEGIN CERTIFICATE-----\nMIID/zCCAmegAwIBAgIUMvQkoNsy+o8WWiOPjDQv4CR79MwwDQYJKoZIhvcNAQEL\nBQAwRDEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5KTEeMBwGA1UE\nAwwVS2V5c3BsaWNlIExhYiBSb290IENBMB4XDTI2MTIwNTEwNDA0OVoXDTM1MDIy\nMTEwNDA0OVowRzEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5KTEh\nMB8GA1UEAwwYS2V5c3BsaWNlIExhYiBJc3N1aW5nIENBMIIBIjANBgkqhkiG9w0B\nAQEFAAOCAQ8AMIIBCgKCAQEA9rcw6B5S267o1ZVauD/p5TWGpKEfCnX2Ird9N4yl\nOGbnpBGcpkCODG7ISuznY8iHvdaQw86UsGIFBI48rIPhh7bsmDF9jNi4jhHR2ukr\n3a8kD/bxLny6qWgp8ONZWWTkakuhCq+VDM7mTmT5bu8Xi2NFgjpxwfT7T4TvkXER\neBn6Ah4gXTQd/haNhW2z8/tZbgHLYfRJ+mhz89eBfN5k2GlQKncGuinHT9Y02AEk\ng3gbd51oGekTgdgq/kLr4Ev7wh9IKNlbxDgivr7/Qvu1Chl1+MOId4d/phBONPaJ\nwQSWUAlpytY3TS+dG2AE6TKoCNDgDiFKWUktbci+3TxnRQIDAQABo2YwZDASBgNV\nHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQEAwIBBjAdBgNVHQ4EFgQUWePV7l25\nOAULxJdkmb1QMWLe/HwwHwYDVR0jBBgwFoAU9/8YYKatJHpGS3ipFSJxWldjTzkw\nDQYJKoZIhvcNAQELBQADggGBAGdKQgt610Da/dGFwkljBvly8fFCh1pi9hvZ+3vy\nVte6pThbLzmzR2L9dKOfvQ5DmHIMmxgOWxYB+Tzzo685ltehToRmOYndq1NttTFG\nkUgFqk8c5YWz08jNDQITdMTgZq2bG3Rjg4OljKJbKr7FUG/4DCyTvOmhDUXLNSR/\n7VfpvSdf0kHRIA1Dd59EsvzLD7qV3osiXllswByLe9ekXWnQgX8s5PehHDSF7179\ntyhy5d7cs44G6KWUVKYr3F66Xkc255ZXUGqaeosbF8qMHhKdr7mdGnfZRViYf1j/\nDbVE/YJMplp1XOQSlM/Cjt3r0cAujZekB989iT/XMhMc3Avu0Oo5bN2poY2K9LPo\nWYha28YUf+LKsbATp3FNpJIJP9+ZUNqsxJSrAXxLAUhX80A+43hf+SEg0tudZlUY\n4AljX6l+OtRHFygEzHYdP5br5vbizH5EXtP+h53IJ5CQaHmb3oFbdfaSc3SNPQgt\nL3SeCTz2LK2HM0UHywPVDk3HoQ==\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=O=Keysplice Lab (throwaway), CN=httpd.lab.test\nissuer=O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nPeer Temp Key: X25519, 253 bits\n---\nSSL handshake has read 2538 bytes and written 406 bytes\nVerification: OK\nVerified peername: httpd.lab.test\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 0 (ok)\n---\n\nConnecting to 172.19.0.3\ndepth=2 O=Keysplice Lab (throwaway), CN=Keysplice Lab Root CA\nverify return:1\ndepth=1 O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\nverify return:1\ndepth=0 O=Keysplice Lab (throwaway), CN=httpd.lab.test\nverify return:1\nDONE\n",
+  "hybrid_only": "CONNECTED(00000003)\n---\nno peer certificate available\n---\nNo client certificate CA names sent\nNegotiated TLS1.3 group: <NULL>\n---\nSSL handshake has read 7 bytes and written 1502 bytes\nVerification: OK\n---\nNew, (NONE), Cipher is (NONE)\nProtocol: TLSv1.3\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 0 (ok)\n---\n\nConnecting to 172.19.0.3\n20F0DB93FFFF0000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+  "each_X25519MLKEM768": "CONNECTED(00000003)\n---\nno peer certificate available\n---\nNo client certificate CA names sent\nNegotiated TLS1.3 group: <NULL>\n---\nSSL handshake has read 7 bytes and written 1498 bytes\nVerification: OK\n---\nNew, (NONE), Cipher is (NONE)\nProtocol: TLSv1.3\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 0 (ok)\n---\n\nConnecting to 172.19.0.3\n20A056B8FFFF0000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+  "each_SecP256r1MLKEM768": "CONNECTED(00000003)\n---\nno peer certificate available\n---\nNo client certificate CA names sent\nNegotiated TLS1.3 group: <NULL>\n---\nSSL handshake has read 7 bytes and written 1531 bytes\nVerification: OK\n---\nNew, (NONE), Cipher is (NONE)\nProtocol: TLSv1.3\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 0 (ok)\n---\n\nConnecting to 172.19.0.3\n20306E9EFFFF0000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+  "each_SecP384r1MLKEM1024": "CONNECTED(00000003)\n---\nno peer certificate available\n---\nNo client certificate CA names sent\nNegotiated TLS1.3 group: <NULL>\n---\nSSL handshake has read 7 bytes and written 1947 bytes\nVerification: OK\n---\nNew, (NONE), Cipher is (NONE)\nProtocol: TLSv1.3\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 0 (ok)\n---\n\nConnecting to 172.19.0.3\n20905AA9FFFF0000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+  "default": "CONNECTED(00000003)\n---\nCertificate chain\n 0 s:O=Keysplice Lab (throwaway), CN=httpd.lab.test\n   i:O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Nov  6 11:39:08 2026 GMT; NotAfter: Feb  4 11:39:08 2027 GMT\n-----BEGIN CERTIFICATE-----\nMIIDrjCCApagAwIBAgIUKXJMkmYbhhbMZf6ReNtlEalfRPYwDQYJKoZIhvcNAQEL\nBQAwRzEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5KTEhMB8GA1UE\nAwwYS2V5c3BsaWNlIExhYiBJc3N1aW5nIENBMB4XDTI2MTEwNjExMzkwOFoXDTI3\nMDIwNDExMzkwOFowPTEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5\nKTEXMBUGA1UEAwwOaHR0cGQubGFiLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IB\nDwAwggEKAoIBAQC7YmO7ljfOh9UQOmnXulvR+JGY1yTDWu8KAqUBdqXy09OohH/E\nCp2Jjxrp1kNOloL5qigU7Q6LRIgpPjOef92UgrrnXyDF1mHIxFyRsgzvGs0XGG3U\nR3bltyw4ht1iO+vFeY5YevTFybm7uLJ5BwIlcnvcaZfK5q2WK+K43zh5/7oZQ5HS\n+NvXyO6WWN1aJwbRdgev1arjPMroUxq9ZqNU+Nz8HjBztySjuDt0OCuvlrMcX5SP\nbRI/lodhKDUG/WpNE8YbGGVoUocE0hilY0HzEXysdE0v6Qwmjo+07x+GMUvkCCVh\nRHsbzPGgGpiqdsMAQDabDBR+6qQ+R/32LGDJAgMBAAGjgZswgZgwGQYDVR0RBBIw\nEIIOaHR0cGQubGFiLnRlc3QwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCBaAw\nHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMB0GA1UdDgQWBBQForBAVQ9Y\nGkLbBlkGgUrygONPqzAfBgNVHSMEGDAWgBRZ49XuXbk4BQvEl2SZvVAxYt78fDAN\nBgkqhkiG9w0BAQsFAAOCAQEATw9WrFdSkarhI1yH5SNWO4zDeIw5MCPMBoFBQHgA\nwCTxnyBMt4ALTBEQdNo08vmudVlHAVPFJeMJGE5FpK5htLBRWKe+ibrZ+d0DGfp2\n+YcJEeAJvDDCzLfaX+Z2liAPt8EI/blzEEV4ytOJHWZZGoBoAG8Fu1+u9cHUffaH\nSwHSaEeRWjS602uuCmAanIgkWPlnNsRIYE5MNKwrakoSBUJRNn9/ROEhAP3XiI2Q\nEmlcPBk0ZJDxe+T9jdy2KqpvJOkvQmZP3jPJcHtyyYOB8eyzQeVMPK7x5NRGbtTi\nKX75V2ejxP4UFeTSk01dLa99VQxH+3fvqBofIgugoH30xg==\n-----END CERTIFICATE-----\n 1 s:O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\n   i:O=Keysplice Lab (throwaway), CN=Keysplice Lab Root CA\n   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption\n   v:NotBefore: Dec  5 10:40:49 2026 GMT; NotAfter: Feb 21 10:40:49 2035 GMT\n-----BEGIN CERTIFICATE-----\nMIID/zCCAmegAwIBAgIUMvQkoNsy+o8WWiOPjDQv4CR79MwwDQYJKoZIhvcNAQEL\nBQAwRDEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5KTEeMBwGA1UE\nAwwVS2V5c3BsaWNlIExhYiBSb290IENBMB4XDTI2MTIwNTEwNDA0OVoXDTM1MDIy\nMTEwNDA0OVowRzEiMCAGA1UECgwZS2V5c3BsaWNlIExhYiAodGhyb3dhd2F5KTEh\nMB8GA1UEAwwYS2V5c3BsaWNlIExhYiBJc3N1aW5nIENBMIIBIjANBgkqhkiG9w0B\nAQEFAAOCAQ8AMIIBCgKCAQEA9rcw6B5S267o1ZVauD/p5TWGpKEfCnX2Ird9N4yl\nOGbnpBGcpkCODG7ISuznY8iHvdaQw86UsGIFBI48rIPhh7bsmDF9jNi4jhHR2ukr\n3a8kD/bxLny6qWgp8ONZWWTkakuhCq+VDM7mTmT5bu8Xi2NFgjpxwfT7T4TvkXER\neBn6Ah4gXTQd/haNhW2z8/tZbgHLYfRJ+mhz89eBfN5k2GlQKncGuinHT9Y02AEk\ng3gbd51oGekTgdgq/kLr4Ev7wh9IKNlbxDgivr7/Qvu1Chl1+MOId4d/phBONPaJ\nwQSWUAlpytY3TS+dG2AE6TKoCNDgDiFKWUktbci+3TxnRQIDAQABo2YwZDASBgNV\nHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQEAwIBBjAdBgNVHQ4EFgQUWePV7l25\nOAULxJdkmb1QMWLe/HwwHwYDVR0jBBgwFoAU9/8YYKatJHpGS3ipFSJxWldjTzkw\nDQYJKoZIhvcNAQELBQADggGBAGdKQgt610Da/dGFwkljBvly8fFCh1pi9hvZ+3vy\nVte6pThbLzmzR2L9dKOfvQ5DmHIMmxgOWxYB+Tzzo685ltehToRmOYndq1NttTFG\nkUgFqk8c5YWz08jNDQITdMTgZq2bG3Rjg4OljKJbKr7FUG/4DCyTvOmhDUXLNSR/\n7VfpvSdf0kHRIA1Dd59EsvzLD7qV3osiXllswByLe9ekXWnQgX8s5PehHDSF7179\ntyhy5d7cs44G6KWUVKYr3F66Xkc255ZXUGqaeosbF8qMHhKdr7mdGnfZRViYf1j/\nDbVE/YJMplp1XOQSlM/Cjt3r0cAujZekB989iT/XMhMc3Avu0Oo5bN2poY2K9LPo\nWYha28YUf+LKsbATp3FNpJIJP9+ZUNqsxJSrAXxLAUhX80A+43hf+SEg0tudZlUY\n4AljX6l+OtRHFygEzHYdP5br5vbizH5EXtP+h53IJ5CQaHmb3oFbdfaSc3SNPQgt\nL3SeCTz2LK2HM0UHywPVDk3HoQ==\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=O=Keysplice Lab (throwaway), CN=httpd.lab.test\nissuer=O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nPeer Temp Key: X25519, 253 bits\n---\nSSL handshake has read 2538 bytes and written 1636 bytes\nVerification error: unable to get local issuer certificate\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 20 (unable to get local issuer certificate)\n---\n\nConnecting to 172.19.0.3\ndepth=1 O=Keysplice Lab (throwaway), CN=Keysplice Lab Issuing CA\nverify error:num=20:unable to get local issuer certificate\nverify return:1\ndepth=0 O=Keysplice Lab (throwaway), CN=httpd.lab.test\nverify return:1\nDONE\n"
+ }
+}

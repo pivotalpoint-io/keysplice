@@ -1,0 +1,113 @@
+# readonly.txt: the commands the diagnosis may run on a system.
+#
+# One command shape per line. A command runs only if it fits a shape. Anything else does not run, and the agent is told why.
+# (With --ask, you are shown such a command and may let it run once.) The tool checks this file, not the agent.
+# Its SHA-256 is printed in every report. Read it once before you give the tool a login.
+#
+# How a shape reads
+#   word            must be written exactly like this. At the start of a line it is the program: /usr/sbin/nginx counts as nginx.
+#   a|b|c           one of these words.
+#   -[abc]          one option made of these letters: -l, -a, -la, -al are all fine for -[la].
+#   -NUM            a number option such as -20.
+#   --name=KIND     an option with a value of that kind.
+#   [ x y ]         x then y, or neither.
+#   [ x y ]...      any of the options inside, in any order, as often as you like. An option may be followed by a value kind (-n NUM).
+#   KIND...         one or more of that kind.
+#
+# The kinds of value
+#   PATH     a file or folder name. Letters, digits and . _ / * ? ~ @ + : = , % -  Does not begin with - or =.
+#   WORD     one plain word. Letters, digits and . _ / @ + : = , -  Does not begin with - or =.
+#   NAME     a name such as a setting or a service: letters, digits and . _ -  No =.
+#   NUM      a whole number, up to nine digits. May start with +.
+#   TEXT     text to search for or print as a format. May be in quotes. Does not begin with -.
+#   PATTERN  like TEXT but may begin with - (it follows -e).
+#   PROGRAM  the name of a program that is not on the deny line below. A program may also be written with its path, but only a path
+#            under /usr, /bin, /sbin or /opt, with no .. in it.
+#
+# What can never appear in a command, whatever the shapes say: ; & < > ( ) { } ` \ ! and new lines outside single quotes,
+# and $ outside single quotes. A command may join stages with | and nothing else. Two redirections are allowed at the end of a stage,
+# and only these: 2>/dev/null and 2>&1.
+
+deny reboot halt poweroff shutdown init telinit kill killall pkill rm rmdir mv cp dd mkfs fdisk parted mount umount su sudo doas ssh scp sftp nc ncat telnet ftp ldd
+deny sh bash dash ash zsh ksh csh busybox env nohup timeout nice exec eval xargs awk gawk sed perl python python3 ruby php node vi vim nano ed less more sendmail mail
+
+# ---- list files
+ls [ -[lahdR1tSFiLn] --color=never --full-time --group-directories-first ]... [ PATH... ]
+stat [ -[L] -c TEXT --format=TEXT ]... PATH...
+find PATH... [ -[L] -xdev -readable -maxdepth NUM -mindepth NUM -name TEXT -iname TEXT -type WORD -user WORD ]...
+
+# ---- print a file
+cat [ -[nbsAETv] ]... PATH...
+head [ -[qv] -n NUM -c NUM -NUM ]... [ PATH... ]
+tail [ -[qv] -n NUM -c NUM -NUM ]... [ PATH... ]
+file [ -[bLiz] ]... PATH...
+strings [ -[af] -n NUM ]... PATH...
+sha256sum PATH...
+readlink [ -[fem] ]... PATH...
+realpath PATH...
+which WORD...
+command -v WORD...
+
+# ---- search and cut down text (also as the later stages of a command joined with |)
+grep [ -[iEFwvxnclHhrRsqoIa] -A NUM -B NUM -C NUM -m NUM -e PATTERN --include=TEXT --exclude=TEXT --exclude-dir=TEXT --color=never ]... TEXT [ PATH... ]
+egrep [ -[ivnclHhrRsqoIa] -A NUM -B NUM -C NUM -m NUM -e PATTERN --include=TEXT --exclude=TEXT --exclude-dir=TEXT --color=never ]... TEXT [ PATH... ]
+wc [ -[lwcm] ]... [ PATH... ]
+sort [ -[nrufV] ]... [ PATH... ]
+uniq [ -[cdu] ]... [ PATH... ]
+cut [ -d TEXT -f TEXT -c TEXT ]... [ PATH... ]
+tr [ -[cds] ]... TEXT [ TEXT ]
+
+# ---- show a version
+PROGRAM --version|-V|-v|-version|-VV|-vv|version
+uname [ -[amnrsvop] ]...
+lsb_release [ -[aids] ]...
+openssl version [ -[abdfopv] ]...
+openssl list [ -providers -kem-algorithms -tls-groups -cipher-algorithms -digest-algorithms ]...
+openssl ciphers [ -v -s -tls1_3 -tls1_2 -ciphersuites TEXT ]... [ TEXT ]
+openssl x509 -in PATH [ -noout -text -dates -subject -issuer -enddate -startdate -fingerprint -serial -sha256 ]...
+update-crypto-policies --show
+
+# ---- show linked libraries (no shape here runs the file it looks at)
+# `ldd` is not here and is on the deny line: it can run the program loader on the file it is given, so a planted program could run. To see which
+# library a program names, read its headers: readelf -d or objdump -p. To see which library a running program really loaded, read
+# /proc/PID/maps (find the process id with pgrep -a or ss -ltnp, then cat or grep the maps file).
+readelf [ -[dhlSsaWV] --dynamic --version-info ]... PATH...
+objdump [ -[pxTthfW] --private-headers --dynamic-syms --section-headers --file-headers ]... PATH...
+
+# ---- show listening sockets and running programs
+ss [ -[ltunpaxe46HoOs] ]...
+netstat [ -[ltunpaxe46W] ]...
+lsof [ -[nPa] -iTCP -iUDP -sTCP:LISTEN -iTCP:NUM -i WORD -p NUM -c NAME ]...
+ps [ -[efauxwlHZ] -eo TEXT -o TEXT -p NUM -C NAME --no-headers ]...
+ps aux|axu|ax|auxww|auxf|-ef
+pgrep [ -[alfi] ]... TEXT
+systemctl show|status|cat|is-active|is-enabled|list-units|list-unit-files|list-sockets|list-timers|list-dependencies [ -[laq] --no-pager --no-legend --full --all --type=WORD --property=NAME -p NAME -t WORD ]... [ WORD... ]
+service NAME status
+crontab -l [ -u WORD ]
+journalctl [ -[nrqxea] -u NAME -n NUM -t NAME -p WORD -o WORD --no-pager --since TEXT --until TEXT --unit=NAME --lines=NUM --output=WORD ]...
+
+# (the two lines above, crontab -l and journalctl, are for the certificate question: what starts a renewal, and what its last run printed.
+#  Renewal clients keep their settings and their logs in plain files, which cat, tail and grep above already print.)
+
+# ---- show a package's version
+dpkg -l|-s|-L|-S|--list|--status|--listfiles|--search [ WORD... ]
+dpkg-query [ -[WlLsS] -f TEXT --show --list --status --listfiles ]... [ WORD... ]
+apt-cache policy|show|depends|rdepends|madison WORD...
+apt list [ --installed --upgradable -a ]... [ WORD... ]
+rpm -q|-qa|-qi|-ql|-qf|-qc|-qd|-qR|-qai|-qal|-V|-Va [ WORD... ]
+yum|dnf list|info [ installed|available|updates ] [ WORD... ]
+apk info [ -[vaeLWdR] ]... [ WORD... ]
+apk list [ --installed -I ]... [ WORD... ]
+opkg list-installed|status|info|files [ WORD... ]
+
+# ---- print a product's effective configuration
+nginx -[vVT] [ -[vVT] -c PATH ]...
+haproxy -vv|-v|-c [ -vv -v -c -f PATH ]...
+apachectl|apache2ctl|httpd|apache2 -[vVSMlLtT] [ -[vVSMlLtT] -D WORD -f PATH ]...
+postconf [ -[ndhmaAMCxS] ]... [ NAME... ]
+doveconf [ -[nNaPdh] ]... [ NAME... ]
+dovecot -[nax]
+docker ps [ -[aq] --no-trunc --format=TEXT ]...
+docker images [ -a --no-trunc ]...
+docker inspect WORD...
+docker version
