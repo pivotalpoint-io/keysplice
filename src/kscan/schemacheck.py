@@ -100,6 +100,8 @@ def semantic_errors(report):
             if p["state"] == "pq" and not (p.get("outside", {}).get("hybrid_only", {}).get("session") and p["outside"]["hybrid_only"].get("group") in
                                             ("X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "mlkem768x25519-sha256", "sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com")):
                 out.append(f"{s['name']}:{p['port']}: state pq without a hybrid session in the outside read")
+            if p["state"] == "pq" and (p.get("outside") or {}).get("lead"):
+                out.append(f"{s['name']}:{p['port']}: a post-quantum port has a lead")
             if p["state"] != "pq" and (p.get("outside", {}).get("hybrid_only", {}) or {}).get("group") in ("X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024") \
                     and (p["outside"]["hybrid_only"].get("session")):
                 out.append(f"{s['name']}:{p['port']}: a hybrid session was read from outside but the state is {p['state']}")

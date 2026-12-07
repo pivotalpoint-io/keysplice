@@ -4,6 +4,7 @@
 
     python3 -I -B run_b.py lab REPORT_DIR EXPECTED.json        the 13 lab cases (B1 to B6, and B9 and B11 on their certificates)
     python3 -I -B run_b.py example REPORT_DIR                  the example with all six certificate states (B9 and B11, and B12 for the six states)
+    python3 -I -B run_b.py big REPORT_DIR                      the made-up report of 38 systems (tests/build_big.py): the blocks and folds of 0.4 (B20 to B25)
 
 REPORT_DIR holds report.json, report.html and report.md made by `keysplice-scan report` from the fixture (and terminal.txt, the terminal text).
 EXPECTED.json is tests/fixtures/lab13.expected.json (built from the lab's answer key). The print checks (B10, and that no group heading is left alone at the
@@ -148,6 +149,29 @@ def main():
         check(f"B9d the {n_certs} lab certificates are all `manual` (each was placed by hand)", len(rep["certificates"]) == n_certs and tally == Counter({"manual": n_certs}), str(dict(tally)))
         nd = rep["summary_certificates"]
         check("B9e the second summary says the limit of the method once, where `manual` appears", nd.count(model.MANUAL_LIMIT) == 1 and model.MANUAL_LIMIT in html_text.replace("&#x27;", "'"))
+    elif mode == "big":
+        # 0.4: 38 systems, 495 ports, 462 of them closed or silent. The files are the ones the tool's own `report` command wrote from the JSON.
+        terminal = open(os.path.join(DIR, "terminal.txt")).read()
+        md = open(os.path.join(DIR, "report.md")).read()
+        problems = checks.report_files_problems(DIR, terminal)
+        check("B20 schema, group counts equal marks (closed ports have none) and add up to the summary, summaries in all files, html self-contained (big)", not problems, "; ".join(problems[:6]))
+        n_lines = len(md.splitlines())
+        check("B21 report.md of 495 ports (441 closed, 21 silent) is under 1,500 lines", n_lines < 1500, f"{n_lines} lines")
+        none = [s["name"] for s in rep["systems"] if all(p["state"] == "unread" for p in s["ports"])]
+        pm = checks.parse_map(html_text)
+        listed = re.findall(r'<li><a href="#sys-[^"]+">([^<]+)</a>: ', html_text.split('<div class="noans">', 1)[1].split("</ul>", 1)[0]) if '<div class="noans">' in html_text else []
+        check(f"B22 the block '{model.NO_ANSWER_TITLE}' lists exactly the {len(none)} systems on which no listed port answered, in report.html, report.md and the terminal text",
+              listed == none and all(f"| {n} |" in md for n in none) and all(n in terminal for n in none) and not [n for n in none if n in {r['system'] for _s, _c, rr in model.map_groups(rep) for r in rr}],
+              f"{len(listed)} in the html block, {len(none)} systems")
+        marks = sum(len(g["marks"]) for st, g in pm.groups.items() if not st.startswith("cert-"))
+        check("B23 map 1 has a mark for the 34 ports that gave an answer or a silence beside an answer, and none for a closed port", marks == 34 and rep["counts"]["unread"] == 462, f"{marks} marks")
+        closed = [(s, p) for s in rep["systems"] for p in s["ports"] if p["state"] == "unread" and p["unread_kind"] == "closed"]
+        no_cmd = all(f"-connect {s['address']}:{p['port']} " not in md and f"-connect {s['address']}:{p['port']} " not in html_text for s, p in closed if p["proto"] != "ssh")
+        check("B24 no closed port has a command to repeat it, in report.md or report.html", len(closed) == 441 and no_cmd)
+        leads = [p["outside"]["lead"] for s in rep["systems"] for p in s["ports"] if (p.get("outside") or {}).get("lead")]
+        from kscan import sshlead
+        check("B25 every lead is followed by the 'not a reading' sentence in report.md and report.html", len(leads) == 6 and md.count(sshlead.NOT_A_READING) == 6
+              and html_text.count(sshlead.NOT_A_READING) == 6)
     else:
         # the example: all six states, hand-made
         n_certs = len(rep["certificates"])

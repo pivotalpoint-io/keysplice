@@ -6,7 +6,7 @@
 account, and it changes nothing. If you also give it a read-only login and your own model key, it says why a port is still classical and whether each
 certificate renews itself. It only reads. Making a change is not in this tool.
 
-Licence: Apache 2.0. Version 0.3.
+Licence: Apache 2.0. Version 0.4.
 
 ![The top of an example report: two summary paragraphs, the count strip and the key exchange map](docs/example-report.png)
 
@@ -88,7 +88,7 @@ The network team will see this. All of it comes from the machine that runs the c
 | A TLS port (443, 8443 and so on) | 2: one TLS 1.3 handshake that offers only classical groups, one that offers only the hybrid groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`). A port that answers nothing or does not speak TLS stops after the first. | Two TLS handshakes with the server name from your file. Each ends after the handshake. No data is sent. |
 | A STARTTLS port (25, 587, 143, 110, 389) | 2, the same way, each after the greeting. | A greeting, a STARTTLS request, a handshake. The SMTP client name is `keysplice-scan.test`. |
 | An SSH port (`22/ssh`) | 4: three `ssh` attempts as the user `nobody` with no login method, which end at the key exchange, and one `ssh-keyscan`. | **Three failed login attempts by `nobody`** in the SSH log, plus one scan of the host key. Tell the team that watches the log. |
-| `ports: common` | One TCP connect to each of 12 common ports (4 second timeout). Closed ports are dropped from the report. Ports that answer are read as above. | A short connect, then nothing, on each closed port. |
+| `ports: common`, alone or in a list | One TCP connect to each of 12 common ports (4 second timeout). Closed ports are dropped from the report. Ports that answer are read as above. | A short connect, then nothing, on each closed port. |
 | The diagnosis | **One new SSH login per command**, with the key you named, plus one login check before the first command. | A login as your read-only user and one command, then the login ends. |
 
 Pace: one connection at a time per system, at most four systems at once, a 20 second timeout for each connection. The diagnosis reads one system at a time per agent
@@ -165,15 +165,16 @@ Everything the tool does is in these files. There is nothing else: no generated 
 | `readonly.txt` | 113 | The commands the diagnosis may run. |
 | `src/kscan/entry.py` | 201 | Container start: input folder, ssh config and host keys, network limit, secret, drop rights. |
 | `src/kscan/cli.py` | 198 | The three commands. |
-| `src/kscan/inputs.py` | 183 | Reads `systems.yaml`, the `trust:` and `known_hosts:` file names. |
-| `src/kscan/pqread.py` | 372 | The outside read: the `openssl s_client` and `ssh` calls. |
-| `src/kscan/readpass.py` | 111 | The outside read for every port. |
-| `src/kscan/certread.py` | 256 | The facts of a certificate, with `openssl` only, and the schedule table. |
+| `src/kscan/inputs.py` | 208 | Reads `systems.yaml`, the `trust:` and `known_hosts:` file names. |
+| `src/kscan/pqread.py` | 466 | The outside read: the `openssl s_client` and `ssh` calls. |
+| `src/kscan/readpass.py` | 123 | The outside read for every port. |
+| `src/kscan/certread.py` | 286 | The facts of a certificate, with `openssl` only, and the schedule table. |
+| `src/kscan/sshlead.py`, `src/kscan/data/ssh-releases.json` | 90, 24 | The lead for a classical SSH port, and the table of releases it reads (with its source and the day it was read). |
 | `src/kscan/gate.py` | 321 | The read-only gate. |
 | `src/kscan/diagnose.py` | 904 | The diagnosis: the agent loop, the evidence rule, the caps, the host key stop, the certificate answers and the `auto` rule. |
-| `src/kscan/model.py` | 515 | The states of each job, the counts, the summaries, the rows of the maps. |
-| `src/kscan/render_html.py`, `render_text.py` | 387, 203 | The report files. |
-| `src/kscan/schemacheck.py`, `schema/report.schema.json` | 158, 1249 | The check that every report fits its schema. |
+| `src/kscan/model.py` | 704 | The states of each job, the counts, the summaries, the rows of the maps. |
+| `src/kscan/render_html.py`, `render_text.py` | 417, 220 | The report files. |
+| `src/kscan/schemacheck.py`, `schema/report.schema.json` | 160, 1358 | The check that every report fits its schema. |
 | `prompt/task.md`, `prompt/tools.json` | 60, 217 | What the agent is told, and its two tools. |
 | `src/ks/*.py` | 704 | The model client, the redaction, the record and the firewall code. |
 
@@ -241,7 +242,7 @@ known_hosts: known_hosts            # optional: your own known_hosts file (OpenS
 systems:
   - name: lb-02.internal            # the name to connect to and to send as the server name
     address: 10.1.2.3               # optional, when the name does not resolve from here
-    ports: [443]                    # or: common
+    ports: [common, 22/ssh]         # or: [443], or: common
     access: {type: ssh, user: readonly, key_file: keys/lb-02}   # optional; add port: N when sshd is not on 22
   - name: mail-01.internal
     ports: [25/smtp, 465, 587/smtp, 143/imap, 993]
@@ -254,8 +255,11 @@ systems:
   host key unless you use `--accept-new-host-keys`.
 - A system without `access` gets the outside read only. Its certificates read `Renewal not read`.
 - `ports: common` is 443, 8443, 9443, 636, 993, 995, 465 as TLS from the first byte, and 25, 587, 143, 110, 389 with STARTTLS. A common port that is closed is left
-  out of the report. A port you listed that does not answer is shown as `unread`.
-- `22/ssh` is accepted. The report shows whether the server offers a post-quantum SSH key exchange. SSH ports get no diagnosis.
+  out of the report. A port you listed that does not answer is shown as `unread`. `common` can stand in a list next to other ports (`ports: [common, 22/ssh, 5001]`),
+  and on the command line as `nas.internal:common`, alone or next to other ports of the same name. A port that is in `common` and is also written out is a listed
+  port. `common` written twice is an error.
+- `22/ssh` is accepted. The report shows whether the server offers a post-quantum SSH key exchange, the software the server announces and the key exchange methods
+  it offers. SSH ports get no diagnosis.
 - **No address ranges and no sweeps. The tool connects only to the names in the file.**
 - IPv6 literals are not supported. Use a name.
 
@@ -273,6 +277,23 @@ exchange** (one row per system, its ports as marks, what it takes); **map 2, Cer
 replaced, what that means). Under each map, one line says what is measured and what is a finding. Below the maps, a folded block for each system holds what was read
 from outside, the diagnosis and its evidence, and the facts of each certificate.
 
+**What it says about a port, from the same handshakes.** Nothing here is another connection. It is read from what the two handshakes (or the three `ssh` attempts)
+already returned.
+
+- **Notes.** A classical port that answers with TLS 1.2 or older gets a note in words: post-quantum key exchange exists only in TLS 1.3, so it needs TLS 1.3 first.
+  When its key exchange is RSA, a second note says there is no forward secrecy. The cipher and its key exchange are read in the container with a local `openssl ciphers -v`. That is
+  not a connection.
+- **SSH.** The details of an SSH port show the software the server announces (for example `OpenSSH_8.6`) and the key exchange methods it offers. A reading that
+  failed says what the `ssh` client printed, never "no reason given".
+- **Leads.** For a classical SSH port whose software the tool knows, the report adds one sentence, such as "a setting may be enough". It comes from a table in
+  `src/kscan/data/ssh-releases.json` that names its source and the day it was read. **A lead is a guess from a version string. It is never a state:** the port stays
+  `classical`, and a `pq` port never has one. See [docs/LIMITS.md](docs/LIMITS.md).
+- **Closed ports are folded.** In the details of a system, the ports that refused the connection are one line. The other ports that could not be read are grouped by
+  reason, each group with the `ssh` or `openssl` line that repeats its first reading. The summary says how many could not be read and of which kinds.
+- **A system on which no listed port answered** has no mark on map 1. It is in the block "No listed port answered", under the map, with a count of each kind.
+- **Certificate flags** now also say when a certificate is served by more than one system (`shared`) and when it is valid for more than ten years (`long_life`).
+- When the outside read names what stands in the way of a port, the summary says how many: "For N of them the outside read names what stands in the way."
+
 Every port is in one of six states:
 
 | State | Words on the map | Decided by |
@@ -282,7 +303,7 @@ Every port is in one of six states:
 | `update` | Needs an update first | The diagnosis |
 | `cannot` | Cannot on this system | The diagnosis |
 | `classical` | Classical, cause not read | The outside read, when no diagnosis ran, could not run, or could not tell (the reason is in the report) |
-| `unread` | Could not be read | The outside read: no answer, not TLS, timed out |
+| `unread` | Could not be read | The outside read: closed, gave no answer, did not resolve, does not speak TLS, gave no SSH answer, other (the report says which) |
 
 Every certificate is in exactly one of six states, the first that fits:
 
@@ -308,27 +329,31 @@ GitHub shows an `.html` file as its source. Each sample folder also holds `repor
 is meant to be read, download `report.html` and open it in a browser.
 
 - [out-samples/lab16/report.html](out-samples/lab16/report.html): the outside read of 16 test systems (containers of common products), merged into one report. No
-  diagnosis. It was read with an earlier version of the tool and shown again with this one.
+  diagnosis. It was read with an earlier version of the tool and shown again with 0.4.
 - [out-samples/lab13-fixtures/report.html](out-samples/lab13-fixtures/report.html): the report with diagnosis findings for 13 test cases, built from recorded runs, not
-  from a model run by this version. Some of the commands in its evidence would not pass this version's read-only list. Its header says so.
-- [out-samples/example-both-jobs/report.html](out-samples/example-both-jobs/report.html): an example made by hand, with all six states of both jobs. The names end in
-  `.example`, the evidence lines are made up, and the page says so in its header and in a banner. The numbers, states and sentences in it are computed by the tool.
+  from a model run by this version, and shown again with 0.4. Some of the commands in its evidence would not pass this version's read-only list. Its header says so.
+- [out-samples/example-both-jobs/report.html](out-samples/example-both-jobs/report.html): an example made by hand, with all six states of both jobs, and in 0.4 a
+  silent port beside a closed one, a system on which no listed port answered, a TLS 1.2 port with its notes, and an SSH port with its software, its offer list and a
+  lead. The names end in `.example`, the evidence lines are made up, and the page says so in its header and in a banner. The numbers, states and sentences in it are
+  computed by the tool.
 
 ## What has been tested, and what has not
 
 Everything was tested on macOS with Docker Desktop. **No test has used a real model.** The details of each group are in [docs/TESTS.md](docs/TESTS.md), and every
 known limit is in [docs/LIMITS.md](docs/LIMITS.md).
 
-| Part | Tested how | Result on 0.3 |
+| Part | Tested how | Result on 0.4 |
 |---|---|---|
-| Outside read of TLS ports | Unit tests on recorded `openssl` output; on 16 test systems against an answer key (an earlier version) | Unit: pass. The 16-system run was not repeated on 0.3 |
+| Outside read of TLS ports | Unit tests on recorded `openssl` output; on 16 test systems against an answer key (an earlier version) | Unit: pass (272 of 272 in all). The 16-system run was not repeated on 0.4, and the code of the outside read has changed since |
 | Certificate facts | Unit tests on certificates made in the test, checked against `openssl x509` | Pass |
-| The report (HTML, Markdown, JSON, print) | 43 checks on recorded cases and a hand-made example, incl. a printed A4 | 43 of 43 |
-| Read-only gate, evidence rule, redaction, network limit | A real SSH login to a test system that **can write**, with a scripted model | 57 of 57 |
+| The report (HTML, Markdown, JSON, print) | 58 checks on recorded cases, a hand-made example and a made-up report of 38 systems and 495 ports, incl. a printed A4 | 58 of 58 |
+| Read-only gate, evidence rule, redaction, network limit | A real SSH login to a test system that **can write**, with a scripted model | 57 of 57. Run as the script is in the repository, on a normal Docker network (the probe of a public address included: refused by the tool's limit) |
 | Host keys, `ldd`, caps on commands and connections | The same, and 45 unit tests | Pass |
-| Certificate answers (`auto`, `stale`, `manual`), private key net | Three test systems, a scripted model | 28 of 28 |
+| Certificate answers (`auto`, `stale`, `manual`), private key net | Three test systems, a scripted model | 28 of 28. Run as the script is in the repository, on a normal Docker network |
 | Hand-over of the model key | A value that is not a credential | 7 of 7 |
-| SSH port read (`22/ssh`) | By hand, once, against a test OpenSSH server | Pass: post-quantum key exchange read, 3 refused logins by `nobody` and 1 key scan in its log |
+| SSH port read (`22/ssh`) | By hand, once, against a test OpenSSH server | Pass: post-quantum key exchange read, the software and the offer list shown, 3 refused logins by `nobody` and 1 closed connection in its log |
+| Notes, closed ports folded, the block "No listed port answered", certificate flags | Unit tests and the report of 38 systems, on outputs recorded for the tests; each test was seen to fail on a named change | Pass |
+| **Leads for SSH ports** | Unit tests on made-up banners. **The tests in this repository check leads against recorded banners, not against the systems themselves**: they read no real Dropbear and no OpenSSH older than the one in the test image. The table is read from the two projects' release notes on the day it names | Pass on the recorded banners |
 | **The diagnosis with a real model** | **Not tested** | **Experimental** |
 | A real renewal client on a real timer | Not tested (the test systems have no systemd) | Not tested |
 | A central tool that pushes certificates | Not tested | Not tested |

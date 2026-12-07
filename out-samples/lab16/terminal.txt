@@ -1,5 +1,5 @@
 29 ports on 16 systems. 6 use post-quantum key exchange today. 21 are classical,
-cause not read. 2 could not be read.
+cause not read. 2 could not be read: 1 closed, 1 does not speak TLS.
 
 16 certificates on 27 ports. 16 were not read.
 
@@ -25,8 +25,8 @@ CLASSICAL, CAUSE NOT READ (21)
   tomcat-pinned  ports 8443
   mailserver-pinned  ports 25/smtp 465 587/smtp 143/imap 993
 
-COULD NOT BE READ (2)
-  haproxy  ports 4443 22
+COULD NOT BE READ (1)
+  haproxy  ports 22
 
 POST-QUANTUM NOW (6)
   httpd  ports 443

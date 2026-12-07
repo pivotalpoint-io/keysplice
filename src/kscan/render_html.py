@@ -81,6 +81,11 @@ details.sys>summary .sp{font:400 15px/1.2 var(--body);color:var(--ink-2);margin-
 .pair h5{margin:4px 0 0}
 .ev .cmd{font-weight:700}
 .note{font-size:14px;color:var(--ink-2);margin:6px 0 0}
+.noans{margin:16px 0 0}
+.noans h4{font:600 20px/1.1 var(--display);margin:0 0 4px}
+.noans ul{list-style:none;margin:0;padding:0}
+.noans li{padding:3px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.35}
+.noans li a{font-weight:600}
 .cfacts{margin:4px 0 8px}
 .rb{padding:2px 0 8px;border-top:1px dashed var(--rule)}
 .stops td,.stops th{padding:6px 12px 6px 0;border-bottom:1px solid var(--rule);text-align:left;font-size:15px;vertical-align:top}
@@ -107,6 +112,7 @@ h3.mt{font-size:15pt;margin:12px 0 6px;break-after:avoid}
 .map .n{font-size:8pt;padding:0 5px}
 .pm{font-size:8pt;min-width:24px;padding:0 3px;margin:0 3px 1px 0;line-height:1.35}
 .legend{font-size:8.5pt;margin-top:8px}
+.noans{break-inside:auto}.noans h4{break-after:avoid}.noans li{break-inside:avoid;font-size:8.5pt;padding:1px 0}
 .head{margin-bottom:8px}
 h2,h4{break-after:avoid}
 h2{margin-top:18px;font-size:19pt}
@@ -127,12 +133,7 @@ def mark(p):
 
 
 def _att(a, offered):
-    if a is None:
-        return "not tried"
-    if a.get("session"):
-        t = ", ".join(x for x in (a.get("tls"), a.get("group")) if x)
-        return f"a session was made ({E(t)})"
-    return f"no session ({E(a.get('error') or 'no reason given')})"
+    return E(model.attempt_words(a))
 
 
 def _kv(rows):
@@ -193,7 +194,9 @@ def _port_block(s, p, certs, soon):
     out.append('<table class="kv"><tbody>'
                f'<tr><th>{"Offered only post-quantum key exchange" if ssh else "Offered only hybrid groups"}</th><td>{_att(o.get("hybrid_only"), True)}</td></tr>'
                f'<tr><th>{"Offered only classical key exchange" if ssh else "Offered only classical groups"}</th><td>{_att(o.get("classical_only"), False)}</td></tr>'
-               + (f'<tr><th>TLS version</th><td>{E(o.get("tls") or "-")}</td></tr>' if not ssh else "") + "</tbody></table>")
+               + (f'<tr><th>TLS version</th><td>{E(o.get("tls") or "-")}</td></tr>' if not ssh else "")
+               + "".join(f"<tr><th>{E(k)}</th><td class=\"m\">{E(v)}</td></tr>" for k, v in (model.ssh_lines(p) if ssh else [])) + "</tbody></table>")
+    out += [f'<p class="note">{E(t)}</p>' for t in model.port_paragraphs(p)]
     if o.get("repeat"):
         out.append('<p class="note">To repeat the reading by hand' + (" (OpenSSL 3.5 or newer; look for the line \"Negotiated TLS1.3 group\"):" if not ssh else ":") + "</p>"
                    f'<pre>{E(o["repeat"])}</pre>' + (f'<pre>{E(o["repeat_classical"])}</pre>' if o.get("repeat_classical") else ""))
@@ -257,12 +260,28 @@ def _certs_of_system(s, report):
     return out
 
 
+def _unread_block(s):
+    """The ports of a system that did not answer: one line for the closed ones, and one paragraph with one command for each reason."""
+    closed, groups = model.unread_view(s)
+    if not (closed or groups):
+        return ""
+    out = ['<div class="port"><h4>Ports that did not answer</h4>']
+    if closed:
+        out.append(f"<p>{E(model.closed_sentence(closed))}</p>")
+    for reason, ps in groups:
+        out.append(f"<p>{E(model.unread_sentence(reason, ps))}</p>")
+        if model.first_command(ps[0]):
+            out.append(f'<p class="note">To repeat the first one by hand:</p><pre>{E(model.first_command(ps[0]))}</pre>')
+    out.append("</div>")
+    return "".join(out)
+
+
 def _system_block(s, report, certs):
     prods = model.row_product(s["ports"])
-    marks = "".join(mark(p) for p in s["ports"])
-    sub = f'<span class="sp">{E(prods)}</span>' if prods else ""
+    marks = "".join(mark(p) for p in model.shown_ports(s))
+    sub = f'<span class="sp">{E(prods or (model.kind_text(model.kind_counts(s["ports"])) if model.no_answer(s) else ""))}</span>' if (prods or model.no_answer(s)) else ""
     soon = report.get("soon_days", model.SOON_DAYS)
-    body = "".join(_port_block(s, p, certs, soon) for p in s["ports"]) or '<p class="mute">No port of this system was read.</p>'
+    body = ("".join(_port_block(s, p, certs, soon) for p in s["ports"] if p["state"] != "unread") + _unread_block(s)) or '<p class="mute">No port of this system was read.</p>'
     cs = _certs_of_system(s, report)
     if cs:
         body += '<h4>Certificates</h4>'
@@ -287,7 +306,8 @@ def _system_block(s, report, certs):
         note = (f'<p class="note">Diagnosis: {E(run.get("end_reason") or "")}; {run.get("commands", 0)} commands run, {run.get("refused", 0)} refused, '
                 f'{run.get("turns", 0)} turns, {run.get("seconds", 0):.0f} s, ${run.get("cost_usd", 0):.2f}.</p>')
     elif run:
-        note = f'<p class="note">Diagnosis did not run: {E(run.get("note") or run.get("end_reason") or "no reason given")}.</p>'
+        why = run.get("note") or run.get("end_reason")
+        note = f'<p class="note">Diagnosis did not run{": " + E(why) if why else ""}.</p>'
     return (f'<details class="sys"><summary id="{model.anchor(s["name"])}">{E(s["name"])} {marks}{sub}</summary>'
             f'<div class="sbody">{note}{body}</div></details>')
 
@@ -301,10 +321,19 @@ def _strip(report):
     return '<div class="strip" aria-label="Counts by state">' + "".join(rows) + "</div>"
 
 
+def _no_answer(report):
+    """Under map 1: the systems on which no listed port answered, one line each, with what happened to their ports."""
+    block = model.no_answer_block(report)
+    if not block:
+        return ""
+    items = "".join(f'<li><a href="#{b["anchor"]}">{E(b["system"])}</a>: {E(b["text"])}</li>' for b in block)
+    return f'<div class="noans"><h4>{E(model.NO_ANSWER_TITLE)}</h4><ul>{items}</ul></div>'
+
+
 def _map1(report):
     groups = [(st, n, rows) for st, n, rows in model.map_groups(report) if n]
     if not groups:
-        return '<p class="mute">No port was read.</p>'
+        return '<p class="mute">No port was read.</p>' if not model.no_answer_block(report) else '<p class="mute">No port to show on this map.</p>'
     out = ['<table class="map"><colgroup><col style="width:24%"><col style="width:22%"><col style="width:18%"><col style="width:36%"></colgroup>'
            '<thead><tr><th>System</th><th style="white-space:normal">Product and version</th><th>Ports</th><th>What it takes</th></tr></thead>']
     for st, n, grows in groups:
@@ -378,6 +407,7 @@ def render(report, example=False):
             f'<p class="summary" id="summary-kex">{E(report["summary"])}</p><p class="summary" id="summary-cert">{E(report["summary_certificates"])}</p>'
             f'{_strip(report)}'
             f'<h3 class="mt">Key exchange</h3><section class="frame" aria-label="Map 1, key exchange, ports by state">{_map1(report)}</section>'
+            f'{_no_answer(report)}'
             f'<p class="legend">{E(model.LEGEND)}</p>'
             f'<h3 class="mt">Certificates</h3><section class="frame" aria-label="Map 2, certificates by state">{_map2(report)}</section>'
             f'<p class="legend">{E(model.CERT_LEGEND)}</p></section>'

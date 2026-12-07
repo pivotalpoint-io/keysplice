@@ -7,6 +7,7 @@
 PDF_TEXT.txt is `pdftotext -layout report.pdf report.txt` (a form feed ends each page). The browser had no network.
   B10  page 1 holds the header, both summary paragraphs and the count strip (every state's words with its count)
   B13  no group heading, and no heading of a map, is the last thing on a page: each has its first row on the same page
+  B14  (0.4) when some system had no port that answered, the block "No listed port answered" is in the print with all of them
 """
 import json
 import os
@@ -56,9 +57,12 @@ def main():
 
     # B13: headings: map titles and every group heading (its words and its count on one line)
     heads = {"Key exchange", "Certificates"}
-    for st in model.MAP_ORDER:
-        if k[st]:
-            heads.add(f"{model.STATE_WORDS[st]} {k[st]}")
+    for st, n, _rows in model.map_groups(rep):     # the heading of a group counts the marks under it: not the closed ports, which have none
+        if n:
+            heads.add(f"{model.STATE_WORDS[st]} {n}")
+    block = model.no_answer_block(rep)
+    if block:
+        heads.add(model.NO_ANSWER_TITLE)
     for st in model.CERT_ORDER:
         if c[st]:
             heads.add(f"{model.cert_words(st, soon)} {c[st]}")
@@ -72,6 +76,10 @@ def main():
                 if i == len(lines) - 1:
                     stranded.append(f"page {n}: '{flat(l)}' is the last line")
     check(f"B13 no group heading or map title is left alone at the foot of a page ({seen} headings found in the print)", not stranded and seen >= len(heads) - 2, "; ".join(stranded))
+    if block:
+        text = tight(" ".join(pages))
+        lost = [b["system"] for b in block if tight(b["system"] + b["text"]) not in text and tight(b["system"]) not in text]
+        check(f"B14 the block '{model.NO_ANSWER_TITLE}' is in the print, with each of its {len(block)} systems", tight(model.NO_ANSWER_TITLE) in text and not lost, "; ".join(lost))
     print("\n" + ("ALL PRINT CHECKS PASS" if not FAILS else f"{len(FAILS)} FAILED: " + ", ".join(FAILS)))
     sys.exit(1 if FAILS else 0)
 

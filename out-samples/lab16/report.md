@@ -1,8 +1,8 @@
 # keysplice-scan report
 
-keysplice-scan 0.2 | read 6 Dec 2026 15:25 UTC | from build machine (read with keysplice-scan 0.2, shown again with 0.3) | input lab: 16 stand-in systems, one run each, merged
+keysplice-scan 0.2 | read 6 Dec 2026 15:25 UTC | from build machine (read with keysplice-scan 0.2, shown again with 0.4) | input lab: 16 stand-in systems, one run each, merged
 
-29 ports on 16 systems. 6 use post-quantum key exchange today. 21 are classical, cause not read. 2 could not be read.
+29 ports on 16 systems. 6 use post-quantum key exchange today. 21 are classical, cause not read. 2 could not be read: 1 closed, 1 does not speak TLS.
 
 16 certificates on 27 ports. 16 were not read.
 
@@ -40,11 +40,11 @@ keysplice-scan 0.2 | read 6 Dec 2026 15:25 UTC | from build machine (read with k
 | tomcat-pinned |  | 8443 |  |
 | mailserver-pinned |  | 25/smtp 465 587/smtp 143/imap 993 |  |
 
-### Could not be read (2)
+### Could not be read (1)
 
 | System | Product and version | Ports | What it takes |
 |---|---|---|---|
-| haproxy |  | 4443 22 |  |
+| haproxy |  | 22 |  |
 
 ### Post-quantum now (6)
 
@@ -270,6 +270,10 @@ Renewal on openwrt:
 
 ### haproxy
 
+Closed (the connection was refused): 4443.
+
+The port does not speak TLS (error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../ssl/record/methods/tlsany_meth.c:77:): 22. To repeat the first one by hand: `openssl s_client -connect haproxy.lab.test:22 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null`
+
 #### Port 443: Post-quantum now
 
 Read from outside:
@@ -286,38 +290,6 @@ openssl s_client -connect haproxy.lab.test:443 -servername haproxy.lab.test -sho
 ```
 
 Certificate: haproxy.lab.test (Renewal not read).
-
-#### Port 4443: Could not be read
-
-The connection was refused (nothing listens on this port).
-
-Read from outside:
-
-- Offered only hybrid groups: no session (not tried)
-- Offered only classical groups: no session (errno=111)
-
-To repeat it by hand:
-
-```
-openssl s_client -connect haproxy.lab.test:4443 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null
-openssl s_client -connect haproxy.lab.test:4443 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null
-```
-
-#### Port 22: Could not be read
-
-The port does not speak TLS (error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../ssl/record/methods/tlsany_meth.c:77:).
-
-Read from outside:
-
-- Offered only hybrid groups: no session (not tried)
-- Offered only classical groups: no session (error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../ssl/record/methods/tlsany_meth.c:77:)
-
-To repeat it by hand:
-
-```
-openssl s_client -connect haproxy.lab.test:22 -servername haproxy.lab.test -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null
-openssl s_client -connect haproxy.lab.test:22 -servername haproxy.lab.test -showcerts -groups X25519:P-256:P-384 </dev/null
-```
 
 #### Certificates
 
@@ -1063,7 +1035,7 @@ Renewal on mailserver-pinned:
   - Ports that were not listed. The tool connects only to the names and ports in the input.
   - Anything behind a system that ends TLS for others, such as a load balancer in front of a server.
   - Certificates that another machine pushes to a system: such a tool leaves nothing on the system for this tool to find.
-- Merged from one run per lab case; see tests/merge_reports.py. Names are the lab case names. The reads were made with version 0.2. The outside read is the same code in version 0.3. This file was shown again by the report command of 0.3.
+- Merged from one run per lab case; see tests/merge_reports.py. Names are the lab case names. The reads were made with version 0.2. This file was shown again by the report command of 0.4. Nothing was read again: it holds none of what 0.4 adds to a reading (the kind of an unread port, SSH software, leads, notes).
 
 ## Where this report stops
 

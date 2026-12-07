@@ -2,7 +2,7 @@
  "tool": "keysplice-scan 0.2",
  "read_at": "2026-12-06T15:25:13+00:00",
  "ended_at": "2026-12-06T15:30:39+00:00",
- "from": "build machine (read with keysplice-scan 0.2, shown again with 0.3)",
+ "from": "build machine (read with keysplice-scan 0.2, shown again with 0.4)",
  "input": "lab: 16 stand-in systems, one run each, merged",
  "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
  "soon_days": 30,
@@ -22,7 +22,7 @@
   "unread": 16,
   "auto": 0
  },
- "summary": "29 ports on 16 systems. 6 use post-quantum key exchange today. 21 are classical, cause not read. 2 could not be read.",
+ "summary": "29 ports on 16 systems. 6 use post-quantum key exchange today. 21 are classical, cause not read. 2 could not be read: 1 closed, 1 does not speak TLS.",
  "summary_certificates": "16 certificates on 27 ports. 16 were not read.",
  "systems": [
   {
@@ -238,7 +238,8 @@
       "classical_clients_connect": false
      },
      "certificate": null,
-     "diagnosis": null
+     "diagnosis": null,
+     "unread_kind": "closed"
     },
     {
      "port": 22,
@@ -266,7 +267,8 @@
       "classical_clients_connect": false
      },
      "certificate": null,
-     "diagnosis": null
+     "diagnosis": null,
+     "unread_kind": "not_tls"
     }
    ],
    "diagnosis_run": null
@@ -2043,6 +2045,6 @@
   "trust_file": "lab-root.crt",
   "connections_per_tls_port": 2,
   "connections_per_ssh_port": 4,
-  "note": "Merged from one run per lab case; see tests/merge_reports.py. Names are the lab case names. The reads were made with version 0.2. The outside read is the same code in version 0.3. This file was shown again by the report command of 0.3."
+  "note": "Merged from one run per lab case; see tests/merge_reports.py. Names are the lab case names. The reads were made with version 0.2. This file was shown again by the report command of 0.4. Nothing was read again: it holds none of what 0.4 adds to a reading (the kind of an unread port, SSH software, leads, notes)."
  }
 }

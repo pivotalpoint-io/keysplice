@@ -30,11 +30,37 @@ SCHEDULE_STEPS = [("2020-09-01", 398), ("2026-03-15", 200), ("2027-03-15", 100),
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 FLAG_WORDS = {"name_mismatch": "Name does not match.", "chain_unverified": "Chain does not verify.", "rsa_small": "RSA under 2048.",
-              "sha1": "SHA-1 signature.", "md5": "MD5 signature."}
+              "sha1": "SHA-1 signature.", "md5": "MD5 signature.", "shared": "Served by {n} systems.", "long_life": "Valid for {n} years."}
 FLAG_LONG = {"name_mismatch": "The name the tool connected with is not on the certificate.",
              "chain_unverified": "The chain does not verify against the public roots or the trust file.",
              "rsa_small": "The key is RSA with fewer than 2048 bits.",
-             "sha1": "The signature uses SHA-1.", "md5": "The signature uses MD5."}
+             "sha1": "The signature uses SHA-1.", "md5": "The signature uses MD5.",
+             "shared": "The same certificate is served at {n} names in your file. If these are different devices, each holds the same private key.",
+             "long_life": "The certificate is valid for {n} years. Its end date will never prompt a new key."}
+LONG_LIFE_DAYS = 3653      # 10 years: a certificate valid for more days than this is `long_life`
+
+
+def served_by(c):
+    """How many systems of the input serve a certificate (its `served_on` lists one entry per system)."""
+    return len({so["system"] for so in c.get("served_on") or []})
+
+
+def life_years(c):
+    """Whole years of the validity, rounded down: the full years from the start date to the end date, so that a certificate valid from 1 January 2024 to
+    1 January 2124 is 100 years. When the dates are not in the record, the lifetime in days at 365.25 days to a year."""
+    try:
+        a, b = datetime.datetime.fromisoformat(c["not_before"]), datetime.datetime.fromisoformat(c["not_after"])
+        return b.year - a.year - ((b.month, b.day) < (a.month, a.day))
+    except (KeyError, TypeError, ValueError):
+        return (c.get("lifetime_days") or 0) * 4 // 1461
+
+
+def flag_words(key, c):
+    return FLAG_WORDS[key].format(n={"shared": served_by, "long_life": life_years}.get(key, lambda _c: 0)(c))
+
+
+def flag_long(key, c):
+    return FLAG_LONG[key].format(n={"shared": served_by, "long_life": life_years}.get(key, lambda _c: 0)(c))
 
 
 def _and(items):
@@ -100,6 +126,10 @@ def flags_of(c):
         out.append("md5")
     elif re.search(r"sha-?1(?![0-9])", sig):
         out.append("sha1")
+    if served_by(c) > 1:
+        out.append("shared")
+    if isinstance(c.get("lifetime_days"), int) and c["lifetime_days"] > LONG_LIFE_DAYS:
+        out.append("long_life")
     return out
 
 
@@ -118,7 +148,7 @@ def means_sentence(c, read_iso):
         sched = f"Lives {n} {'day' if n == 1 else 'days'}."
     else:
         sched = ""
-    flags = [FLAG_WORDS[k] for k in flags_of(c)]
+    flags = [flag_words(k, c) for k in flags_of(c)]
 
     def join(*parts):
         return " ".join(p for p in parts if p)

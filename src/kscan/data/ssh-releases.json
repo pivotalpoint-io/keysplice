@@ -1,0 +1,24 @@
+{
+ "about": "Which release of an SSH server has a post-quantum key exchange. keysplice-scan uses it for a lead: a guess from the version text a server announces, not a reading of the system. Each product has the address it was read from and the day it was read.",
+ "products": {
+  "openssh": {
+   "name": "OpenSSH",
+   "source": "https://www.openssh.org/releasenotes.html",
+   "read_on": "2026-12-06",
+   "releases": [
+    {"release": "8.5", "role": "available", "has": "a post-quantum hybrid key exchange, not offered by default"},
+    {"release": "8.9", "role": "default", "has": "offers it by default"},
+    {"release": "9.9", "role": "info", "has": "the ML-KEM hybrid (mlkem768x25519-sha256)"},
+    {"release": "10.0", "role": "info", "has": "prefers the ML-KEM hybrid by default"}
+   ]
+  },
+  "dropbear": {
+   "name": "Dropbear",
+   "source": "https://raw.githubusercontent.com/mkj/dropbear/master/CHANGES",
+   "read_on": "2026-12-06",
+   "releases": [
+    {"release": "2025.87", "role": "available", "has": "post-quantum key exchange; which methods are in is chosen when it is built"}
+   ]
+  }
+ }
+}

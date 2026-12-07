@@ -8,9 +8,12 @@ Writes to OUT: report.json, report.html (with the banner that says it is an exam
 when run from the folder (the second argument names another place for the JSON).
 
 Everything here is written by hand: seven systems whose names end in .example, nine certificates with made-up fingerprints (SHA-256 of the name), and
-evidence lines that are made up. The numbers, the states, the sentences on the maps and the summaries are computed by kscan.model, as in a real report.
+evidence lines that are made up. The numbers, the states, the sentences on the maps and the summaries are computed by kscan.model, as in any report.
 Every one of the six certificate states has at least one certificate: expired, soon, stale, manual, unread, auto. Every one of the six key exchange
-states has at least one port. Two certificates carry a flag in words (a SHA-1 signature, a name that does not match).
+states has at least one port. Four certificates carry a flag in words (a SHA-1 signature, a name that does not match, a certificate served by two systems, one valid for
+fifty years). Version 0.4 adds: a port that gave no answer next to a closed one (folded into one line), a system on which no listed port answered (the block under map 1),
+a TLS 1.2 port with RSA key exchange (two notes), and a classical SSH port with its software, its offer list and a lead; the SSH port is read by the tool's own code from a
+recorded `ssh -vv` output (tests/recorded.py).
 """
 import datetime
 import hashlib
@@ -21,7 +24,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.environ.get("KS_APP", "/opt/ks-scan"), "src"))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
-from kscan import model, render_html, render_text, schemacheck  # noqa: E402
+sys.path.insert(0, HERE)
+import recorded  # noqa: E402
+from kscan import model, pqread, readpass, render_html, render_text, schemacheck  # noqa: E402
 
 READ_AT = datetime.datetime(2026, 12, 6, 10, 0, 0, tzinfo=datetime.timezone.utc)
 MADE_UP = "[example: made up]"
@@ -62,11 +67,11 @@ CERTS = {
     # stale: renewal set up, but the file it manages is not the one served
     "D": cert("crm.example", ["crm.example", "crm-02.example"], "public", READ_AT + D(days=71, hours=9), 90, connected="crm-02.example"),
     # manual: self-signed, SHA-1 signature
-    "E": cert("print-01.example", ["print-01.example"], "self-signed", READ_AT + D(days=1190), 3650, sig="sha1WithRSAEncryption", connected="print-01.example"),
+    "E": cert("print-01.example", ["print-01.example"], "self-signed", READ_AT + D(days=1190), 18263, sig="sha1WithRSAEncryption", connected="print-01.example"),
     # unread: public, no login on the system
     "F": cert("files.example", ["files.example", "files-01.example"], "public", READ_AT + D(days=117, hours=2), 90, connected="files-01.example"),
     # manual: public, the name the tool connected with is not on it
-    "G": cert("www.docs.example", ["www.docs.example"], "public", READ_AT + D(days=58, hours=6), 90, connected="docs-01.example"),
+    "G": cert("www.docs.example", ["www.docs.example", "docs-02.example"], "public", READ_AT + D(days=58, hours=6), 90, connected="docs-01.example"),
 }
 SHA = {k: c["sha256"] for k, c in CERTS.items()}
 OTHER_SHA = hashlib.sha256(b"an older copy of crm.example").hexdigest()
@@ -125,22 +130,37 @@ def renewal():
 
 
 # ---------------------------------------------------------------------------------------------- ports
-def outside(host, port, proto, pq, classical_ok=True, error=None):
+def outside(host, port, proto, pq, classical_ok=True, error=None, tls12=False):
     st = "" if proto == "tls" else f" -starttls {proto}"
     base = f"openssl s_client -connect {host}:{port} -servername {host} -showcerts -groups %s{st} </dev/null"
     if error:
         miss = {"session": False, "group": None, "tls": None, "error": error}
         return {"hybrid_only": miss, "classical_only": dict(miss), "group": None, "tls": None, "repeat": base % "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024",
                 "repeat_classical": base % "X25519:P-256:P-384", "read_at": iso(READ_AT)}
+    if tls12:   # a server that answers TLS 1.2 with RSA key exchange, whatever is offered (the two seed lines of tests/recorded.py)
+        a = {"session": True, "group": None, "tls": "TLSv1.2", "error": None, "cipher": "AES256-GCM-SHA384", "kx": pqread.kx_of("AES256-GCM-SHA384", "TLSv1.2")}
+        out = {"hybrid_only": dict(a), "classical_only": dict(a), "group": None, "tls": "TLSv1.2", "repeat": base % "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024",
+               "repeat_classical": base % "X25519:P-256:P-384", "read_at": iso(READ_AT), "classical_clients_connect": True}
+        out["notes"] = model.notes_of(out["classical_only"])
+        return out
     return {"hybrid_only": {"session": pq, "group": "X25519MLKEM768" if pq else None, "tls": "TLSv1.3" if pq else None, "error": None if pq else "alert handshake failure"},
             "classical_only": {"session": classical_ok, "group": "X25519", "tls": "TLSv1.3", "error": None}, "group": "X25519MLKEM768" if pq else None, "tls": "TLSv1.3",
             "repeat": base % "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024", "repeat_classical": base % "X25519:P-256:P-384", "read_at": iso(READ_AT),
             "classical_clients_connect": classical_ok}
 
 
-def port(host, n, proto, state, cert_key=None, reason=None, diagnosis=None, error=None):
-    return {"port": n, "proto": proto, "state": state, "reason": reason, "outside": outside(host, n, proto, state == "pq", error=error),
-            "certificate": SHA[cert_key] if cert_key else None, "diagnosis": diagnosis}
+def port(host, n, proto, state, cert_key=None, reason=None, diagnosis=None, error=None, kind=None, tls12=False):
+    p = {"port": n, "proto": proto, "state": state, "reason": reason, "outside": outside(host, n, proto, state == "pq", error=error, tls12=tls12),
+         "certificate": SHA[cert_key] if cert_key else None, "diagnosis": diagnosis}
+    if state == "unread":
+        p["unread_kind"] = kind
+    return p
+
+
+def ssh_port(host, n, outs):
+    """A classical SSH port made by the tool's own code from a recorded `ssh -vv` output."""
+    with recorded.recorded(ssh={(host, n): outs}):
+        return readpass.port_from_ssh({"port": n, "proto": "ssh", "listed": True}, pqread.read_ssh(host, n, 20), host)
 
 
 def diag(answer, serves, lib, blocked_by, fix, lines, command):
@@ -162,10 +182,12 @@ def systems():
             port(web_host, 443, "tls", "setting", "A", diagnosis=setting("nginx 1.26.0", "OpenSSL 3.5.0", "/etc/nginx/nginx.conf", "ssl_ecdh_curve X25519:prime256v1;",
                                                                          "ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;", "reload", "One line lists only classical groups.",
                                                                          ["    ssl_ecdh_curve X25519:prime256v1;"], "grep -n ssl_ecdh_curve /etc/nginx/nginx.conf")),
-            port(web_host, 4443, "tls", "unread", reason="the connection was refused (nothing listens on this port)", error="connection refused")]},
+            port(web_host, 4443, "tls", "unread", reason="no answer within 20 seconds", error="no answer within 20 seconds", kind="silent"),
+            port(web_host, 8443, "tls", "unread", reason="the connection was refused (nothing listens on this port)", error="the connection was refused (nothing listens on this port)", kind="closed")]},
         {"name": mail_host, "address": mail_host, "access": True, "product": None, "version": None, "diagnosis_run": dict(run), "ports": [
             port(mail_host, 25, "smtp", "setting", "B", diagnosis=postfix), port(mail_host, 465, "tls", "setting", "B", diagnosis=postfix),
-            port(mail_host, 587, "smtp", "setting", "B", diagnosis=postfix), port(mail_host, 143, "imap", "pq", "B"), port(mail_host, 993, "tls", "pq", "B")]},
+            port(mail_host, 587, "smtp", "setting", "B", diagnosis=postfix), port(mail_host, 143, "imap", "pq", "B"), port(mail_host, 993, "tls", "pq", "B"),
+            dict(ssh_port(mail_host, 22, recorded.SSH_OPENSSH_86), reason="SSH ports are not diagnosed in this version")]},
         {"name": "vpn-gw.example", "address": "vpn-gw.example", "access": True, "product": None, "version": None, "diagnosis_run": dict(run), "ports": [
             port("vpn-gw.example", 443, "tls", "update", "C", diagnosis=diag(
                 "update", "Jetty 9.4.54", "Java 11.0.21 (SunJSSE)", "Java 11 has no hybrid group.", {"kind": "release", "part": "Java 11.0.21", "release": "Java 24 or newer"},
@@ -181,9 +203,19 @@ def systems():
                 [" 0x0000000000000001 (NEEDED)             Shared library: [libgnutls.so.30]"], "readelf -d /usr/sbin/cupsd | grep NEEDED | grep -i tls"))]},
         {"name": "files-01.example", "address": "files-01.example", "access": False, "product": None, "version": None,
          "diagnosis_run": {"ran": False, "end_reason": "not-asked", "note": "no read-only login was given for this system"}, "ports": [
-            port("files-01.example", 443, "tls", "classical", "F", reason="no diagnosis ran: no read-only login was given for this system")]},
+            port("files-01.example", 443, "tls", "classical", "F", reason="no diagnosis ran: no read-only login was given for this system", tls12=True)]},
         {"name": "docs-01.example", "address": "docs-01.example", "access": True, "product": None, "version": None, "diagnosis_run": dict(run), "ports": [
             port("docs-01.example", 443, "tls", "pq", "G")]},
+        {"name": "docs-02.example", "address": "docs-02.example", "access": False, "product": None, "version": None,
+         "diagnosis_run": {"ran": False, "end_reason": "not-asked", "note": "no read-only login was given for this system"}, "ports": [
+            port("docs-02.example", 443, "tls", "classical", "G", reason="no diagnosis ran: no read-only login was given for this system")]},
+        {"name": "backup-01.example", "address": "backup-01.example", "access": False, "product": None, "version": None,
+         "diagnosis_run": {"ran": False, "end_reason": "not-asked", "note": "no read-only login was given for this system"}, "ports": [
+            port("backup-01.example", 443, "tls", "unread", reason="the connection was refused (nothing listens on this port)", kind="closed",
+                 error="the connection was refused (nothing listens on this port)"),
+            port("backup-01.example", 8443, "tls", "unread", reason="no answer within 20 seconds", kind="silent", error="no answer within 20 seconds"),
+            dict(port("backup-01.example", 22, "ssh", "unread", reason="the connection was refused (nothing listens on this port)", kind="closed",
+                      error="the connection was refused (nothing listens on this port)"), proto="ssh")]},
     ]
 
 

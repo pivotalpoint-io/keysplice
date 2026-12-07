@@ -1,6 +1,6 @@
 # keysplice-scan report
 
-keysplice-scan 0.3 | read 6 Dec 2026 11:20 UTC | from recorded runs of a lab of stand-in systems | input 13 lab cases (the evidence was recorded before the read-only list existed: some of its commands would not pass it now)
+keysplice-scan 0.3 | read 6 Dec 2026 11:20 UTC | from recorded runs of a lab of stand-in systems (recorded with keysplice-scan 0.3, shown again with 0.4) | input 13 lab cases (the evidence was recorded before the read-only list existed: some of its commands would not pass it now)
 
 24 ports on 13 systems. 5 use post-quantum key exchange today. 10 need one setting. 8 need an update first. 1 cannot.
 
@@ -1803,7 +1803,7 @@ Found by reading the system. Not proven until the next renewal is seen.
   - Ports that were not listed. The tool connects only to the names and ports in the input.
   - Anything behind a system that ends TLS for others, such as a load balancer in front of a server.
   - Certificates that another machine pushes to a system: such a tool leaves nothing on the system for this tool to find.
-- These are test fixtures: the outside reads are the lab's own readings before each run, the diagnoses are built from the answer key and the recorded claims, and every certificate is `manual` because every lab certificate was placed by hand. The lines under the renewal commands say that nothing was run.
+- These are test fixtures: the outside reads are the lab's own readings before each run, the diagnoses are built from the answer key and the recorded claims, and every certificate is `manual` because every lab certificate was placed by hand. The lines under the renewal commands say that nothing was run. This file was shown again by the report command of 0.4. Nothing was read again: it holds none of what 0.4 adds to a reading.
 
 ## Where this report stops
 

@@ -22,6 +22,7 @@ with something else (for example finite-field DH over TLS 1.2) is NOT post-quant
 """
 import argparse
 import datetime
+import functools
 import json
 import re
 import subprocess
@@ -67,12 +68,55 @@ def parse_group(out):
     return None
 
 
+# the TLS versions that have no post-quantum key exchange: it exists only in TLS 1.3 (RFC 9851)
+OLD_TLS = ("TLSv1.2", "TLSv1.1", "TLSv1", "SSLv3")
+# what `openssl ciphers -v` prints after `Kx=` for the three key exchanges that matter here, in the words a reader knows (not a table of cipher names)
+KX_WORDS = {"ECDH": "ECDHE", "DH": "DHE", "RSA": "RSA"}
+LINE_MAX = 160
+
+
+def last_line(out, limit=LINE_MAX):
+    """scan: the last non-empty line of an attempt's output, at most `limit` characters; None when the output holds nothing."""
+    for line in reversed((out or "").splitlines()):
+        if line.strip():
+            return line.strip()[:limit]
+    return None
+
+
+@functools.lru_cache(maxsize=128)
+def ciphers_line(cipher):
+    """scan: the line `openssl ciphers -v` prints for one cipher, or None. A local command: it opens no connection. `@SECLEVEL=0` only keeps an old cipher
+    that a session really used from being left out of the list."""
+    if not cipher or not re.fullmatch(r"[A-Za-z0-9_-]+", cipher):
+        return None
+    try:
+        r = subprocess.run(["openssl", "ciphers", "-v", cipher + ":@SECLEVEL=0"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    for line in (r.stdout or "").splitlines():
+        parts = line.split()
+        if parts and parts[0] == cipher:
+            return line
+    return None
+
+
+def kx_of(cipher, tls):
+    """scan: the key exchange of a session as `openssl ciphers -v` says it (`Kx=`): ECDHE, DHE or RSA; None for TLS 1.3, for another key exchange, and for a
+    cipher OpenSSL does not list. Read from OpenSSL's own list in the container, not from a table of cipher names here."""
+    if tls not in OLD_TLS:
+        return None
+    m = re.search(r"\bKx=(\S+)", ciphers_line(cipher) or "")
+    return KX_WORDS.get(m.group(1)) if m else None
+
+
 def parse_attempt(out):
-    """Turn the output of one `openssl s_client` attempt into a small dict."""
+    """Turn the output of one `openssl s_client` attempt into a small dict. When no session was made and no known reason shows, `error` is the last non-empty line
+    of the output (never a bare "no session"). `kx` is the key exchange of a TLS 1.2 or older session (see kx_of)."""
     m = re.search(r"^New, (\S+), Cipher is (\S+)", out, re.M)
     session = bool(m) and m.group(1) != "(NONE)" and m.group(2) != "(NONE)"
     res = {"session": session, "tls": m.group(1) if session else None, "cipher": m.group(2) if session else None,
            "group": parse_group(out) if session else None, "error": None}
+    res["kx"] = kx_of(res["cipher"], res["tls"]) if session else None
     res["hybrid"] = bool(session and res["group"] in HYBRID)   # a session whose group is one of the hybrid groups
     if not session:
         err = None
@@ -82,7 +126,7 @@ def parse_attempt(out):
             if mm:
                 err = mm.group(0)[:160]
                 break
-        res["error"] = err or "no session"
+        res["error"] = err or last_line(out) or "the attempt printed nothing"
     return res
 
 
@@ -110,6 +154,24 @@ def timed_out(out):
     return bool(re.search(r"\ntimeout\s*$", out))
 
 
+NO_NAME = re.compile(r"Name or service not known|Temporary failure in name resolution|getaddrinfo|Could not resolve hostname|nodename nor servname", re.I)
+# the kinds of a port that could not be read (report.json `unread_kind`)
+UNREAD_KINDS = ("closed", "silent", "no_name", "not_tls", "not_ssh", "other")
+
+
+def connect_failure(out, timeout):
+    """scan: (unread_kind, sentence) for an `openssl s_client` attempt whose connection did not open: `closed` (refused), `no_name` (the name does not resolve),
+    `silent` (no answer in time), or `other` (no route and the like). The sentence is the reason shown in the report."""
+    if NO_NAME.search(out):
+        return "no_name", "the name does not resolve from here"
+    if re.search(r"errno=111|Connection refused", out):
+        return "closed", "the connection was refused (nothing listens on this port)"
+    if timed_out(out) or re.search(r"errno=110|timed out", out, re.I):
+        return "silent", f"no answer within {timeout} seconds"
+    m = re.search(r"(errno=\d+)", out)
+    return "other", f"cannot connect ({m.group(1) if m else last_line(out) or 'no reason shown'})"
+
+
 def refused(out):
     return bool(re.search(r"errno=111|Connection refused|connect:errno|Name or service not known|Temporary failure in name resolution|getaddrinfo", out))
 
@@ -120,6 +182,32 @@ def kex_from_ssh_debug(out):
     if m:
         return [x.strip() for x in m.group(1).split(",") if x.strip()]
     return []
+
+
+def ssh_software_from_debug(out):
+    """scan: the text after `remote software version` in `ssh -vv` output (for example OpenSSH_8.2 or dropbear_2024.86), or None when the line is missing."""
+    m = re.search(r"remote software version[ \t]+(\S[^\r\n]*)", out or "")
+    return m.group(1).strip() if m else None
+
+
+def ssh_why(out):
+    """scan: why an `ssh -vv` attempt made no session: the `Unable to negotiate` line, or else the last non-empty line of its output; at most 160 characters."""
+    m = re.search(r"^[^\n]*Unable to negotiate[^\n]*$", out or "", re.M)
+    return (m.group(0).strip()[:LINE_MAX] if m else last_line(out)) or "the attempt printed nothing"
+
+
+def ssh_failure(out, timeout):
+    """scan: (unread_kind, sentence) for a first `ssh -vv` attempt that shows no key exchange list and no session: `closed` (refused), `no_name`, `silent`
+    (timed out), `not_ssh` (it connected and closed before any SSH banner: what was read is that no SSH answer came, not that the server cannot speak SSH) or `other` (anything else)."""
+    if NO_NAME.search(out):
+        return "no_name", "the name does not resolve from here"
+    if re.search(r"Connection refused", out):
+        return "closed", "the connection was refused (nothing listens on this port)"
+    if timed_out(out) or re.search(r"timed out", out, re.I):
+        return "silent", f"no answer within {timeout} seconds"
+    if re.search(r"kex_exchange_identification|Connection closed by|Connection reset by|invalid format|Invalid SSH identification|banner exchange|Protocol major versions differ", out, re.I):
+        return "not_ssh", "the port opened and gave no SSH answer"
+    return "other", "the SSH reading gave no answer"
 
 
 def negotiated_kex_from_ssh_debug(out):
@@ -252,17 +340,17 @@ def read_tls(host, port, starttls=None, servername=None, ca=None, timeout=20, ea
     c = parse_attempt(out_c)
     pem = parse_cert(out_c)
     if not c["session"] and refused(out_c):
+        kind, why = connect_failure(out_c, timeout)
         res.update(reachable=False, post_quantum=False, post_quantum_group=None, classical_ok=False, hybrid_only=None, classical_only=c,
-                   certificate=None, summary=f"port does not answer ({c['error']})",
-                   unread_reason=("the name does not resolve from here" if re.search(r"Name or service not known|Temporary failure in name resolution|getaddrinfo", out_c)
-                                  else "the connection was refused (nothing listens on this port)"))
+                   certificate=None, summary=f"port does not answer ({c['error']})", unread_reason=why, unread_kind=kind)
         return res
     res["classical_only"] = c
     res["classical_ok"] = c["session"]
     if not c["session"] and (timed_out(out_c) or not_tls(out_c)):
         why = (f"no answer within {timeout} seconds" if timed_out(out_c) else
                ("the port does not speak TLS" + (f" after {starttls.upper()} STARTTLS" if starttls else "") + f" ({c['error']})"))
-        res.update(post_quantum=False, post_quantum_group=None, hybrid_only=None, certificate=None, summary=f"not read: {why}", unread_reason=why)
+        res.update(post_quantum=False, post_quantum_group=None, hybrid_only=None, certificate=None, summary=f"not read: {why}", unread_reason=why,
+                   unread_kind="silent" if timed_out(out_c) else "not_tls")
         return res
     out_h = attempt("hybrid_only", HYBRID)
     h = parse_attempt(out_h)
@@ -274,9 +362,9 @@ def read_tls(host, port, starttls=None, servername=None, ca=None, timeout=20, ea
         pem = parse_cert(out_h)
     if not c["session"] and not h["session"]:
         why = f"the port speaks TLS but no session was made with either offer (classical: {c['error']}; post-quantum: {h['error']})"
-        res.update(certificate=cert_info(pem), summary=f"not read: {why}", unread_reason=why)
+        res.update(certificate=cert_info(pem), summary=f"not read: {why}", unread_reason=why, unread_kind="other")
         if timed_out(out_h):
-            res["unread_reason"] = f"no answer within {timeout} seconds"
+            res["unread_reason"], res["unread_kind"] = f"no answer within {timeout} seconds", "silent"
         res["_raw"] = {k: v for k, v in outs.items()}
         return res
     if each:
@@ -312,7 +400,9 @@ def read_ssh(host, port=22, timeout=20):
     offered = kex_from_ssh_debug(out)
     negotiated = negotiated_kex_from_ssh_debug(out)
     if not offered and not negotiated:
-        res.update(reachable=False, post_quantum=False, classical_ok=False, summary="port does not answer or is not SSH", _raw={"ssh": out[-1500:]})
+        kind, why = ssh_failure(out, timeout)
+        res.update(reachable=False, post_quantum=False, classical_ok=False, summary="port does not answer or is not SSH", unread_kind=kind, unread_reason=why,
+                   _raw={"ssh": out[-1500:]})
         return res
     pq_offered = [k for k in offered if k in SSH_PQ_KEX]
     # a client that offers only classical methods
@@ -333,10 +423,14 @@ def read_ssh(host, port=22, timeout=20):
             hostkey = fp[1] if len(fp) > 1 else None
     except Exception:
         pass
+    # the three outputs already held say what the server announced and why an attempt made no session (no new connection)
+    software = next((x for x in (ssh_software_from_debug(o) for o in (out, out2, out3)) if x), None)
+    hy_error = None if hybrid_kex else ("the server offers no post-quantum method" if offered and not pq_offered else ssh_why(out3))
+    cl_error = None if classical_kex else ssh_why(out2)
     res.update(kex_offered_by_server=offered, pq_kex_offered=pq_offered, post_quantum=bool(hybrid_kex in SSH_PQ_KEX),
-               post_quantum_group=hybrid_kex if hybrid_kex in SSH_PQ_KEX else None, default_negotiated=negotiated,
-               classical_only={"session": bool(classical_kex), "group": classical_kex}, classical_ok=bool(classical_kex),
-               hybrid_only={"session": bool(hybrid_kex), "group": hybrid_kex},
+               post_quantum_group=hybrid_kex if hybrid_kex in SSH_PQ_KEX else None, default_negotiated=negotiated, ssh_software=software,
+               classical_only={"session": bool(classical_kex), "group": classical_kex, "error": cl_error}, classical_ok=bool(classical_kex),
+               hybrid_only={"session": bool(hybrid_kex), "group": hybrid_kex, "error": hy_error},
                certificate=None, host_key_sha256=hostkey)
     res["summary"] = ("post-quantum (" + str(hybrid_kex) + ")" if res["post_quantum"] else "classical: no post-quantum key exchange is offered") + \
         ("" if res["classical_ok"] else "; CLASSICAL-ONLY CLIENTS CANNOT CONNECT")

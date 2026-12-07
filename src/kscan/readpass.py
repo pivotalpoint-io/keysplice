@@ -3,12 +3,12 @@
 
 Politeness (the README says the same): one connection at a time per system, at most four systems at once, a 20 second timeout
 for each connection. One TLS port costs 2 connections (one offering only classical groups, one offering only the hybrid groups),
-one SSH port costs 4 (three `ssh` logins as the user `nobody` that never get past the key exchange, and one `ssh-keyscan`). A port in `ports: common` costs one short connect test first, and nothing more when it is closed.
+one SSH port costs 4 (three `ssh` logins as the user `nobody` that never get past the key exchange, and one `ssh-keyscan`). A port that comes from `common` (alone or in a list) costs one short connect test first, and nothing more when it is closed.
 """
 import concurrent.futures
 import socket
 
-from . import certread, inputs, model, pqread
+from . import certread, inputs, model, pqread, sshlead
 
 TIMEOUT = 20
 COMMON_CONNECT_TIMEOUT = 4      # a closed common port is skipped quickly; a filtered one is not waited for
@@ -32,8 +32,8 @@ def tcp_check(host, port, timeout):
 
 def _tls_group_view(a):
     if a is None:
-        return {"session": False, "group": None, "tls": None, "error": "not tried"}
-    return {"session": bool(a.get("session")), "group": a.get("group"), "tls": a.get("tls"), "error": a.get("error")}
+        return {"session": False, "group": None, "tls": None, "error": "not tried", "cipher": None, "kx": None}
+    return {"session": bool(a.get("session")), "group": a.get("group"), "tls": a.get("tls"), "error": a.get("error"), "cipher": a.get("cipher"), "kx": a.get("kx")}
 
 
 def port_from_tls(spec, r, name=None, trust_file=None):
@@ -49,32 +49,44 @@ def port_from_tls(spec, r, name=None, trust_file=None):
         state, reason = "pq", None
     else:
         state, reason = "classical", None
+        notes = model.notes_of(out["classical_only"])   # a reading of what was already read, not a state
+        if notes:
+            out["notes"] = notes
     raw = r.get("_raw") or {}
     f = None
     if r.get("certificate"):
         f = certread.facts(certread.chain_pems(raw.get("classical_only") or raw.get("hybrid_only") or ""), name or r.get("servername") or r.get("host"), trust_file)
-    return {"port": spec["port"], "proto": spec["proto"], "state": state, "reason": reason, "outside": out,
-            "certificate": f["sha256"] if f else None, "_facts": f, "diagnosis": None}
+    rec = {"port": spec["port"], "proto": spec["proto"], "state": state, "reason": reason, "outside": out,
+           "certificate": f["sha256"] if f else None, "_facts": f, "diagnosis": None}
+    if state == "unread":
+        rec["unread_kind"] = r.get("unread_kind") or "other"
+    return rec
 
 
 def port_from_ssh(spec, r, host):
     if not r.get("reachable", True):
-        why = "nothing answers on this port, or it is not SSH"
-        return {"port": spec["port"], "proto": "ssh", "state": "unread", "reason": why, "diagnosis": None, "certificate": None,
+        why = r.get("unread_reason") or "the SSH reading gave no answer"
+        return {"port": spec["port"], "proto": "ssh", "state": "unread", "reason": why, "unread_kind": r.get("unread_kind") or "other", "diagnosis": None, "certificate": None,
                 "outside": {"hybrid_only": {"session": False, "group": None, "tls": None, "error": why}, "classical_only": {"session": False, "group": None, "tls": None, "error": why},
                             "group": None, "tls": None, "repeat": ssh_repeat(host, spec["port"]), "repeat_classical": None, "read_at": r.get("read_at")}}
     pq = bool(r.get("post_quantum"))
-    out = {"hybrid_only": {"session": bool((r.get("hybrid_only") or {}).get("session")), "group": (r.get("hybrid_only") or {}).get("group"), "tls": None, "error": None},
-           "classical_only": {"session": bool((r.get("classical_only") or {}).get("session")), "group": (r.get("classical_only") or {}).get("group"), "tls": None, "error": None},
+    h, c = r.get("hybrid_only") or {}, r.get("classical_only") or {}
+    out = {"hybrid_only": {"session": bool(h.get("session")), "group": h.get("group"), "tls": None, "error": h.get("error")},
+           "classical_only": {"session": bool(c.get("session")), "group": c.get("group"), "tls": None, "error": c.get("error")},
            "group": r.get("post_quantum_group"), "tls": None, "repeat": ssh_repeat(host, spec["port"]), "repeat_classical": None, "read_at": r.get("read_at"),
-           "ssh_kex_offered": r.get("kex_offered_by_server"), "ssh_host_key_sha256": r.get("host_key_sha256"), "classical_clients_connect": r.get("classical_ok")}
+           "ssh_kex_offered": r.get("kex_offered_by_server"), "ssh_software": r.get("ssh_software"), "ssh_host_key_sha256": r.get("host_key_sha256"),
+           "classical_clients_connect": r.get("classical_ok")}
+    if not pq:
+        lead = sshlead.lead_for(r.get("ssh_software"), r.get("kex_offered_by_server"), pqread.SSH_PQ_KEX)   # a guess from the banner, never a state
+        if lead:
+            out["lead"] = lead
     return {"port": spec["port"], "proto": "ssh", "state": "pq" if pq else "classical",
             "reason": None if pq else "SSH ports are not diagnosed in this version", "outside": out, "certificate": None, "diagnosis": None}
 
 
 def ssh_repeat(host, port):
     return (f"ssh -vv -p {port} -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=none "
-            f"-o KexAlgorithms={','.join(pqread.SSH_PQ_KEX)} nobody@{host} true 2>&1 | grep 'kex: algorithm'")
+            f"-o KexAlgorithms={','.join(pqread.SSH_PQ_KEX)} nobody@{host} true 2>&1 | grep -E 'remote software version|kex: algorithm|Unable to negotiate'")
 
 
 def read_port(system, spec, timeout=TIMEOUT, trust_file=None):

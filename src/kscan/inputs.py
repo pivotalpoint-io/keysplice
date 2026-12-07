@@ -8,17 +8,20 @@ systems.yaml (see README.md):
   systems:
     - name: lb-02.internal            # the name to connect to and to send as the server name
       address: 10.1.2.3               # optional, when the name does not resolve from here
-      ports: [443]                    # or: common
+      ports: [443]                    # or: common, or a list with common in it: [common, 22/ssh]
       access: {type: ssh, user: readonly, key_file: keys/lb-02}   # optional; without it the system gets the outside read only
     - name: mail-01.internal
       ports: [25/smtp, 465, 587/smtp, 143/imap, 993]
+
+The quick form on the command line is name:port, name:port/protocol or name:common (alone or next to other ports of the same name).
 """
 import os
 import re
 
 import yaml
 
-# ports: common
+# ports: common (alone, as an item of a list, or as name:common in the quick form)
+COMMON_WORD = "common"
 COMMON_TLS = [443, 8443, 9443, 636, 993, 995, 465]
 COMMON_STARTTLS = [(25, "smtp"), (587, "smtp"), (143, "imap"), (110, "pop3"), (389, "ldap")]
 STARTTLS = ("smtp", "imap", "pop3", "ftp", "ldap", "xmpp", "postgres", "mysql", "lmtp", "sieve", "nntp")
@@ -29,21 +32,27 @@ class InputError(Exception):
     pass
 
 
-def parse_port(item):
-    """443, '443', '25/smtp', '22/ssh' or {port: 25, proto: smtp}  ->  {"port": int, "proto": "tls" | <starttls name> | "ssh", "listed": True}"""
+def cannot_read(name, item):
+    return InputError(f"{name}: cannot read '{item}' in ports; write a port such as 443, 25/smtp or 22/ssh, or the word common")
+
+
+def parse_port(item, name=None):
+    """443, '443', '25/smtp', '22/ssh' or {port: 25, proto: smtp}  ->  {"port": int, "proto": "tls" | <starttls name> | "ssh", "listed": True}
+    `name` is the system, for the sentence that says which item could not be read."""
+    who = name or "ports"
     if isinstance(item, bool):
-        raise InputError(f"ports: cannot read {item!r}")
+        raise cannot_read(who, item)
     if isinstance(item, int):
         port, proto = item, "tls"
     elif isinstance(item, str):
         m = re.fullmatch(r"(\d{1,5})(?:/([a-z0-9]+))?", item.strip())
         if not m:
-            raise InputError(f"ports: cannot read {item!r}; write 443, 25/smtp or 22/ssh")
+            raise cannot_read(who, item)
         port, proto = int(m.group(1)), (m.group(2) or "tls")
     elif isinstance(item, dict) and isinstance(item.get("port"), int):
         port, proto = item["port"], str(item.get("proto") or "tls")
     else:
-        raise InputError(f"ports: cannot read {item!r}; write 443, 25/smtp or 22/ssh")
+        raise cannot_read(who, item)
     if not 1 <= port <= 65535:
         raise InputError(f"ports: {port} is not a port number")
     if proto not in ("tls", "ssh", *STARTTLS):
@@ -53,6 +62,25 @@ def parse_port(item):
 
 def common_ports():
     return [{"port": p, "proto": "tls", "listed": False} for p in COMMON_TLS] + [{"port": p, "proto": st, "listed": False} for p, st in COMMON_STARTTLS]
+
+
+def assemble_ports(items, name, strict=True):
+    """The ports of one system from its items, in the order written. An item is a port record or None, which stands for `common` (the same twelve ports, the same
+    short connect test, left out of the report when closed). A port that is written out and is also in `common` is a listed port: the written one wins, wherever
+    `common` stands. `common` twice is an error. A port written twice is an error in a list (`strict`); in the quick form the first one stays, as before."""
+    if sum(1 for x in items if x is None) > 1:
+        raise InputError(f"{name}: common is written twice in ports")
+    written = [x for x in items if x is not None]
+    keys = [x["port"] for x in written]
+    if strict and len(set(keys)) != len(keys):
+        raise InputError(f"{name}: a port is listed twice")
+    out, have = [], set()
+    for x in items:
+        for c in ([x] if x is not None else [c for c in common_ports() if c["port"] not in keys]):
+            if c["port"] not in have:
+                have.add(c["port"])
+                out.append(c)
+    return out
 
 
 class SystemList(list):
@@ -145,31 +173,28 @@ def load_file(path):
         seen.add(name)
         address = _name(item["address"], f"{name}: address") if item.get("address") else None
         p = item.get("ports")
-        if p == "common":
+        if p == COMMON_WORD:
             ports = common_ports()
         elif isinstance(p, list) and p:
-            ports = [parse_port(x) for x in p]
-            keys = [(x["port"]) for x in ports]
-            if len(set(keys)) != len(keys):
-                raise InputError(f"{name}: a port is listed twice")
+            ports = assemble_ports([None if isinstance(x, str) and x.strip() == COMMON_WORD else parse_port(x, name) for x in p], name)
         else:
-            raise InputError(f"{name}: ports must be a list such as [443, 25/smtp] or the word common")
+            raise InputError(f"{name}: ports must be a list such as [443, 25/smtp, common] or the word common")
         out.append(System(name, address, ports, _access(item.get("access"), name, base)))
     return out
 
 
 def parse_quick(args):
-    """lb-02.internal:443 mail-01.internal:25/smtp  ->  [System]; ports of one name are collected into one system."""
-    systems = {}
+    """lb-02.internal:443 mail-01.internal:25/smtp nas.internal:common  ->  [System]; ports of one name are collected into one system."""
+    systems, items = {}, {}
     for a in args:
-        m = re.fullmatch(r"(\[[0-9a-fA-F:]+\]|[^:/\s]+):(\d{1,5}(?:/[a-z0-9]+)?)", a)
+        m = re.fullmatch(r"(\[[0-9a-fA-F:]+\]|[^:/\s]+):(\d{1,5}(?:/[a-z0-9]+)?|" + COMMON_WORD + ")", a)
         if not m:
-            raise InputError(f"cannot read {a!r}; write name:port or name:port/protocol, for example lb-02.internal:443 or mail-01.internal:25/smtp")
+            raise InputError(f"cannot read {a!r}; write name:port, name:port/protocol or name:common, for example lb-02.internal:443, mail-01.internal:25/smtp or nas.internal:common")
         name = _name(m.group(1).strip("[]"), a)
-        s = systems.setdefault(name, System(name, None, [], None))
-        pp = parse_port(m.group(2))
-        if all(x["port"] != pp["port"] for x in s.ports):
-            s.ports.append(pp)
+        systems.setdefault(name, System(name, None, [], None))
+        items.setdefault(name, []).append(None if m.group(2) == COMMON_WORD else parse_port(m.group(2)))
+    for name, s in systems.items():
+        s.ports = assemble_ports(items[name], name, strict=False)
     return SystemList(systems.values())
 
 
