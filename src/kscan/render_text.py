@@ -24,7 +24,8 @@ def terminal(report):
     soon = report.get("soon_days", model.SOON_DAYS)
     out = ([_wrap(EXAMPLE_LINE), ""] if report.get("example") else []) + [_wrap(report["summary"]), "", _wrap(report["summary_certificates"]), ""] + _strip_lines(report) + ["", "KEY EXCHANGE", ""]
     groups = [g for g in model.map_groups(report) if g[1]]
-    if not groups:
+    block = model.no_answer_block(report)
+    if not groups and not block:
         out += ["  No port was read.", ""]
     for st, n, rows in groups:
         out.append(f"{model.STATE_WORDS[st].upper()} ({n})")
@@ -35,6 +36,10 @@ def terminal(report):
                 out.append(_wrap(r["product"], "      ", "      "))
             if r["takes"]:
                 out.append(_wrap(r["takes"], "      ", "      "))
+        out.append("")
+    if block:
+        out.append(model.NO_ANSWER_TITLE.upper())
+        out += [_wrap(f"{b['system']}: {b['text']}", "      ", "  ") for b in block]
         out.append("")
     out += [_wrap(model.LEGEND), "", "CERTIFICATES", ""]
     cgroups = [g for g in model.cert_groups(report) if g[1]]
@@ -69,7 +74,8 @@ def markdown(report):
             L.append(f"| {job} | {words} | {n} |")
     L += ["", "## Key exchange", ""]
     groups = [g for g in model.map_groups(report) if g[1]]
-    if not groups:
+    block = model.no_answer_block(report)
+    if not groups and not block:
         L += ["No port was read.", ""]
     for st, n, rows in groups:
         L.append(f"### {model.STATE_WORDS[st]} ({n})")
@@ -77,6 +83,10 @@ def markdown(report):
         L += ["| System | Product and version | Ports | What it takes |", "|---|---|---|---|"]
         for r in rows:
             L.append(f"| {_cell(r['system'])} | {_cell(r['product'])} | {' '.join(model.port_label(p) for p in r['ports'])} | {_cell(r['takes'])} |")
+        L.append("")
+    if block:
+        L += [f"### {model.NO_ANSWER_TITLE}", "", "| System | Ports |", "|---|---|"]
+        L += [f"| {_cell(b['system'])} | {_cell(b['text'])} |" for b in block]
         L.append("")
     L += [model.LEGEND, "", "## Certificates", ""]
     cgroups = [g for g in model.cert_groups(report) if g[1]]
@@ -97,10 +107,17 @@ def markdown(report):
             L += [f"Diagnosis: {run.get('end_reason') or ''}; {run.get('commands', 0)} commands run, {run.get('refused', 0)} refused, "
                   f"{run.get('turns', 0)} turns, {run.get('seconds', 0):.0f} s, ${run.get('cost_usd', 0):.2f}.", ""]
         elif run:
-            L += [f"Diagnosis did not run: {run.get('note') or run.get('end_reason') or 'no reason given'}.", ""]
+            why = run.get("note") or run.get("end_reason")
+            L += [f"Diagnosis did not run{': ' + why if why else ''}.", ""]
         if not s["ports"]:
             L += ["No port of this system was read.", ""]
-        for p in s["ports"]:
+        closed, groups = model.unread_view(s)   # what did not answer comes first: one line for the closed ports, one paragraph for each other reason
+        if closed:
+            L += [model.closed_sentence(closed), ""]
+        for reason, ps in groups:
+            cmd = model.first_command(ps[0])
+            L += [model.unread_sentence(reason, ps) + (f" To repeat the first one by hand: `{cmd}`" if cmd else ""), ""]
+        for p in (x for x in s["ports"] if x["state"] != "unread"):
             o = p.get("outside") or {}
             L += [f"#### Port {model.port_label(p)}: {model.STATE_WORDS[p['state']]}", ""]
             if p.get("reason") and p["state"] in ("classical", "unread"):
@@ -109,14 +126,14 @@ def markdown(report):
             L.append("")
             h, c = o.get("hybrid_only"), o.get("classical_only")
 
-            def att(a):
-                if not a:
-                    return "not tried"
-                return ("a session was made (" + ", ".join(x for x in (a.get("tls"), a.get("group")) if x) + ")") if a.get("session") else f"no session ({a.get('error') or 'no reason given'})"
-            L += [f"- Offered only hybrid groups: {att(h)}", f"- Offered only classical groups: {att(c)}"]
+            L += [f"- Offered only hybrid groups: {model.attempt_words(h)}", f"- Offered only classical groups: {model.attempt_words(c)}"]
             if o.get("tls"):
                 L.append(f"- TLS version: {o['tls']}")
+            if p["proto"] == "ssh":
+                L += [f"- {k}: {v}" for k, v in model.ssh_lines(p)]
             L.append("")
+            for para in model.port_paragraphs(p):
+                L += [para, ""]
             if o.get("repeat"):
                 L += ["To repeat it by hand:", "", "```", o["repeat"]] + ([o["repeat_classical"]] if o.get("repeat_classical") else []) + ["```", ""]
             d = p.get("diagnosis")

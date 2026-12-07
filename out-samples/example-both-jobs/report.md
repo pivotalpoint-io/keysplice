@@ -1,20 +1,20 @@
 # keysplice-scan report
 
-keysplice-scan 0.3 | read 6 Dec 2026 10:00 UTC | from example (made by hand, nothing was read) | input example-both-jobs
+keysplice-scan 0.4 | read 6 Dec 2026 10:00 UTC | from example (made by hand, nothing was read) | input example-both-jobs
 
 This is an example made by hand to show every group of both maps. No system was read. The names end in .example and the evidence lines are made up.
 
-12 ports on 7 systems. 3 use post-quantum key exchange today. 4 need one setting. 2 need an update first. 1 cannot. 1 is classical, cause not read. 1 could not be read.
+18 ports on 9 systems. 3 use post-quantum key exchange today. 4 need one setting. 2 need an update first. 1 cannot. 3 are classical, cause not read. For 2 of them the outside read names what stands in the way. 5 could not be read: 3 closed, 2 gave no answer.
 
-7 certificates on 11 ports. 1 has already ended, the first on 1 Dec 2026 (vpn-gw.example). 1 ends within 30 days, the first on 14 Dec 2026 (mail-01.example). 1 has a renewal that is set up but not working. 2 have no renewal automation. 1 renews itself. 1 was not read. From 15 March 2027 a new public certificate lives at most 100 days: the 2 public ones without automation will each need about 4 replacements a year by hand. A central tool that pushes certificates from another machine leaves nothing on the system for this tool to find. Check this list against your certificate tool's own.
+7 certificates on 12 ports. 1 has already ended, the first on 1 Dec 2026 (vpn-gw.example). 1 ends within 30 days, the first on 14 Dec 2026 (mail-01.example). 1 has a renewal that is set up but not working. 2 have no renewal automation. 1 renews itself. 1 was not read. From 15 March 2027 a new public certificate lives at most 100 days: the 2 public ones without automation will each need about 4 replacements a year by hand. A central tool that pushes certificates from another machine leaves nothing on the system for this tool to find. Check this list against your certificate tool's own.
 
 | Job | State | Count |
 |---|---|---|
 | Key exchange | A setting is enough | 4 |
 | Key exchange | Needs an update first | 2 |
 | Key exchange | Cannot on this system | 1 |
-| Key exchange | Classical, cause not read | 1 |
-| Key exchange | Could not be read | 1 |
+| Key exchange | Classical, cause not read | 3 |
+| Key exchange | Could not be read | 5 |
 | Key exchange | Post-quantum now | 3 |
 | Certificates | Expired | 1 |
 | Certificates | Ends within 30 days | 1 |
@@ -45,11 +45,13 @@ This is an example made by hand to show every group of both maps. No system was 
 |---|---|---|---|
 | crm-02.example | CRM appliance firmware 4.2 | 8443 | No release does it. Needs a TLS front. |
 
-### Classical, cause not read (1)
+### Classical, cause not read (3)
 
 | System | Product and version | Ports | What it takes |
 |---|---|---|---|
-| files-01.example |  | 443 |  |
+| mail-01.example |  | 22/ssh | Lead: a setting may be enough (announces OpenSSH 8.6). |
+| files-01.example |  | 443 | Needs TLS 1.3 first (answers with TLS 1.2). No forward secrecy. |
+| docs-02.example |  | 443 |  |
 
 ### Could not be read (1)
 
@@ -63,6 +65,12 @@ This is an example made by hand to show every group of both maps. No system was 
 |---|---|---|---|
 | mail-01.example |  | 143/imap 993 | X25519MLKEM768 |
 | docs-01.example |  | 443 | X25519MLKEM768 |
+
+### No listed port answered
+
+| System | Ports |
+|---|---|
+| backup-01.example | 2 closed, 1 gave no answer |
 
 Green is measured from outside. Yellow, amber and red are the diagnosis: found by reading each system, not proven until the change is made and the port is read again.
 
@@ -90,8 +98,8 @@ Green is measured from outside. Yellow, amber and red are the diagnosis: found b
 
 | Certificate | Served on | Ends | How it is replaced | What it means |
 |---|---|---|---|---|
-| www.docs.example | docs-01.example 443 | 2 Feb 2027, 58 days left | no automation found | Public. About 4 replacements a year from 15 Mar 2027. Name does not match. |
-| print-01.example | print-01.example 631 | 10 Mar 2030, 1190 days left | no automation found | Self-signed. Lives 3650 days. SHA-1 signature. |
+| www.docs.example | docs-01.example 443; docs-02.example 443 | 2 Feb 2027, 58 days left | docs-01.example: no automation found; docs-02.example: not read | Public. Name does not match. Served by 2 systems. |
+| print-01.example | print-01.example 631 | 10 Mar 2030, 1190 days left | no automation found | Self-signed. Lives 18263 days. SHA-1 signature. Valid for 50 years. |
 
 ### Renewal not read (1)
 
@@ -112,6 +120,10 @@ The end dates are measured from outside. How each certificate is replaced is fou
 ### web-01.example
 
 Diagnosis: finished; 6 commands run, 0 refused, 9 turns, 0 s, $0.00.
+
+Closed (the connection was refused): 8443.
+
+No answer within 20 seconds: 4443. To repeat the first one by hand: `openssl s_client -connect web-01.example:4443 -servername web-01.example -showcerts -groups X25519:P-256:P-384 </dev/null`
 
 #### Port 443: A setting is enough
 
@@ -149,22 +161,6 @@ Evidence (copied by the tool from its own record):
 Found by reading the system. Not proven until the change is made and the port is read again.
 
 Certificate: www.shop.example (Renews itself).
-
-#### Port 4443: Could not be read
-
-The connection was refused (nothing listens on this port).
-
-Read from outside:
-
-- Offered only hybrid groups: no session (connection refused)
-- Offered only classical groups: no session (connection refused)
-
-To repeat it by hand:
-
-```
-openssl s_client -connect web-01.example:4443 -servername web-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null
-openssl s_client -connect web-01.example:4443 -servername web-01.example -showcerts -groups X25519:P-256:P-384 </dev/null
-```
 
 #### Certificates
 
@@ -376,6 +372,25 @@ openssl s_client -connect mail-01.example:993 -servername mail-01.example -showc
 ```
 
 Certificate: mail.example (Ends within 30 days).
+
+#### Port 22/ssh: Classical, cause not read
+
+SSH ports are not diagnosed in this version.
+
+Read from outside:
+
+- Offered only hybrid groups: no session (the server offers no post-quantum method)
+- Offered only classical groups: a session was made (curve25519-sha256)
+- Server software, as it announces itself: OpenSSH_8.6
+- Key exchange methods the server offers: curve25519-sha256, curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, ext-info-s, kex-strict-s-v00@openssh.com
+
+The server announces OpenSSH 8.6. This release has a post-quantum key exchange that is not offered by default: adding it to KexAlgorithms may be enough. A lead from what the server announces, not a reading of the system. Vendors put changes into older version numbers; check the release notes of the system itself. Source: https://www.openssh.org/releasenotes.html. Table read on 6 Dec 2026.
+
+To repeat it by hand:
+
+```
+ssh -vv -p 22 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=none -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com nobody@mail-01.example true 2>&1 | grep -E 'remote software version|kex: algorithm|Unable to negotiate'
+```
 
 #### Certificates
 
@@ -676,16 +691,16 @@ Certificate: print-01.example (No renewal automation found).
 - Name the tool connected with: print-01.example is on the certificate
 - Subject: CN=print-01.example
 - Issuer: CN=print-01.example
-- Starts: 12 Mar 2020
+- Starts: 9 Mar 1980
 - Ends: 10 Mar 2030, 1190 days left
-- Lifetime: 3650 days
+- Lifetime: 18263 days
 - Trust: self-signed
 - Key: RSA 2048
 - Signature: sha1WithRSAEncryption
-- Flags: SHA-1 signature.
+- Flags: SHA-1 signature.; Valid for 50 years.
 - SHA-256: ebb1d7f8d2be54c3ef26009d89349705c5eabd90688811bc1134887cdd86b112
 - Served on: print-01.example, port 631
-- Schedule: Your own rules set the lifetime. This one lives 3650 days.
+- Schedule: Your own rules set the lifetime. This one lives 18263 days.
 
 Renewal on print-01.example:
 
@@ -732,9 +747,11 @@ No diagnosis ran: no read-only login was given for this system.
 
 Read from outside:
 
-- Offered only hybrid groups: no session (alert handshake failure)
-- Offered only classical groups: a session was made (TLSv1.3, X25519)
-- TLS version: TLSv1.3
+- Offered only hybrid groups: a session was made (TLSv1.2, RSA key exchange, AES256-GCM-SHA384)
+- Offered only classical groups: a session was made (TLSv1.2, RSA key exchange, AES256-GCM-SHA384)
+- TLS version: TLSv1.2
+
+Answers with TLS 1.2. The server chose TLS 1.2 when TLS 1.3 was offered. Post-quantum key exchange exists only in TLS 1.3 (RFC 9851), so no setting of the key exchange groups can switch this port: it needs TLS 1.3 first. No forward secrecy. The session key is sent under the certificate's RSA key. Traffic recorded today can be read by whoever later holds that key, with or without a quantum computer.
 
 To repeat it by hand:
 
@@ -795,7 +812,7 @@ Certificate: www.docs.example (No renewal automation found).
 
 ##### www.docs.example: No renewal automation found
 
-- Names: www.docs.example
+- Names: www.docs.example, docs-02.example
 - Name the tool connected with: docs-01.example is NOT on the certificate
 - Subject: CN=www.docs.example
 - Issuer: CN=Example Public CA R1, O=Example Trust
@@ -805,9 +822,9 @@ Certificate: www.docs.example (No renewal automation found).
 - Trust: public
 - Key: RSA 2048
 - Signature: sha256WithRSAEncryption
-- Flags: Name does not match.
+- Flags: Name does not match.; Served by 2 systems.
 - SHA-256: 37400a9811d758820c4c8e5a8a406be4d01ff1bf4374f7a53f810a4932b5a983
-- Served on: docs-01.example, port 443
+- Served on: docs-01.example, port 443; docs-02.example, port 443
 - Schedule: A new public certificate lives at most 200 days today, 100 days if issued from 15 March 2027 and 47 days if issued from 15 March 2029. That is about 2, 4 and 8 replacements a year. Source: CA/Browser Forum ballot SC-081v3 (and the baseline requirements before it).
 
 Renewal on docs-01.example:
@@ -845,10 +862,53 @@ no crontab for deploy
 
 Found by reading the system. Not proven until the next renewal is seen.
 
+### docs-02.example
+
+Diagnosis did not run: no read-only login was given for this system.
+
+#### Port 443: Classical, cause not read
+
+No diagnosis ran: no read-only login was given for this system.
+
+Read from outside:
+
+- Offered only hybrid groups: no session (alert handshake failure)
+- Offered only classical groups: a session was made (TLSv1.3, X25519)
+- TLS version: TLSv1.3
+
+To repeat it by hand:
+
+```
+openssl s_client -connect docs-02.example:443 -servername docs-02.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null
+openssl s_client -connect docs-02.example:443 -servername docs-02.example -showcerts -groups X25519:P-256:P-384 </dev/null
+```
+
+Certificate: www.docs.example (No renewal automation found).
+
+#### Certificates
+
+##### www.docs.example: No renewal automation found
+
+This certificate is described under docs-01.example.
+
+Renewal on docs-02.example:
+
+- Answer: Renewal not read
+- How it is replaced: not read
+- Why: no read-only login was given for this system
+
+### backup-01.example
+
+Diagnosis did not run: no read-only login was given for this system.
+
+Closed (the connection was refused): 443, 22/ssh.
+
+No answer within 20 seconds: 8443. To repeat the first one by hand: `openssl s_client -connect backup-01.example:8443 -servername backup-01.example -showcerts -groups X25519:P-256:P-384 </dev/null`
+
 
 ## How this was read
 
-- Tool: keysplice-scan 0.3. OpenSSL: OpenSSL 3.5.10.
+- Tool: keysplice-scan 0.4. OpenSSL: OpenSSL 3.5.10.
 - Read from outside: started 6 Dec 2026 10:00 UTC, ended 6 Dec 2026 10:06 UTC. One TLS port costs 2 connections, one SSH port 4. The facts about each certificate are read with openssl from the chain a port already sent, so they cost no connection.
 - Trust: a chain is public when it verifies against the public roots shipped in the image, internal when it verifies against the file internal-ca.pem named in the input. A certificate that ends within 30 days is shown as ending soon.
 - Diagnosis: model example (no model was run); cost $0.00 at list price. Read-only list SHA-256: not recorded.

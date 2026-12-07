@@ -26,6 +26,8 @@ None of these has been run. Treat each one as unknown.
   made in the tests. No test contacts a public site.
 - **Any vendor appliance** that does not look like a plain Linux host (a firewall, a load balancer, a printer, a router with a custom shell). The
   diagnosis assumes a shell, a package database or files it can read. On an appliance it will most likely answer `unknown`.
+- **Leads against the systems they name.** The tests in this repository check leads against recorded banners, not against the systems themselves: they read no real
+  Dropbear and no OpenSSH older than the one in the test image. The table behind the leads is read from the two projects' release notes on the day it names.
 - **A Linux host, Podman, Windows, IPv6.** All tests ran on macOS with Docker Desktop. The firewall rule runs inside the container, so a Linux host should
   behave the same. It has not been run there.
 - **The Anthropic client against the real API**, and the Amazon Bedrock and Google Vertex paths. The two cloud paths are written and untested. For them you
@@ -79,6 +81,44 @@ connects by address, and it may surprise you if you gave the address on purpose.
 - The schedule of lifetimes that public CAs allow (200 days today, 100 days from 15 March 2027, 47 days from 15 March 2029) is a table in
   `src/kscan/certread.py`, with its source named. When the rules change, the table has to be changed in the code. The tool never contacts a site to check
   it. The same sentence is shown only for `public` certificates.
+
+## What the outside read says besides the state
+
+These are read from the answers the tool already gets. None of them is another connection.
+
+**A lead is a guess from a version string.** For a classical SSH port, the tool compares the software the server announces (`OpenSSH_8.6`, `dropbear_2024.86`) with a
+table of releases in `src/kscan/data/ssh-releases.json` and writes one sentence, such as "a setting may be enough". It is never a state, never counted as a finding
+of the diagnosis, and a `pq` port never has one.
+
+- **A vendor's build can differ from the release in both directions.** A distribution may carry a change into an older version, or build a newer one without it.
+  A lead that says "needs an update" can be wrong for a patched build, and a lead that says "a setting may be enough" can be wrong for one that was built without the
+  method.
+- **A banner can be changed or hidden.** The software name is whatever the server announces. A server can announce another version, another product or none. The details
+  then say one of three things. Software that is not in the table: "This tool has no release table for it." A product of the table with no version that can be read
+  (for example `dropbear`): that it announces no version this tool can read, so it gives no lead. A product of the table with a version and no row that applies (the
+  offer list was not read, or the server offers a post-quantum method and still no session was made): no sentence. With no software announced there is nothing to
+  compare, and no sentence either.
+- **A lead is a place to look, not a result.** It does not say that the change works. Make it on a test system and read the port again.
+
+**A note is read from one classical session.** `Needs TLS 1.3 first` says the server chose TLS 1.2 or older when TLS 1.3 was offered. It does not say the server
+cannot do TLS 1.3 for another client, or that a setting does not exist: only that this answer was TLS 1.2. `No forward secrecy` is written when the cipher the server
+chose uses RSA key exchange. The key exchange of a cipher is read in the container with `openssl ciphers -v`, a local command that opens no connection; a cipher that
+program does not list has no such note, and a TLS 1.3 session has none.
+
+**Why a port could not be read is a reading of the text the client printed.** The kinds are `closed`, `silent` ("gave no answer" in the time allowed), `no_name` ("did not resolve"),
+`not_tls`, `not_ssh` ("gave no SSH answer") and `other`. They come from the words of `openssl` and `ssh`, whose wording differs between versions. A firewall that drops packets looks like `silent`, and
+so does a server that is only slow. `gave no SSH answer` says that the port accepted the connection and closed it before any SSH banner; a server that turns the caller away looks the same,
+so the report does not say that the server cannot speak SSH. `other` is what the tool could not place; the details then show the last line the client printed.
+
+**`closed` and `gave no answer` are what the client in the container printed.** When the container reaches your network through its host (Docker Desktop on macOS or Windows), a system that does not answer at all can show some of its ports as refused: seen in our own use, where a connect from the host itself timed out on the same ports. If no port of a system answered and its ports are of both kinds, read them all as no answer.
+
+**A system with no answering port is not on the maps.** Closed ports, and every port of a system on which no listed port answered, have no mark on map 1. They are counted in
+the summary and the strip, and listed in the block "No listed port answered" and in each system's details.
+
+**`shared` cannot tell one device with two addresses from two devices.** The flag says the same certificate was served at more than one name in your file. If those
+are two addresses of one device, there is one certificate and one key on one device, and the flag's second sentence ("If these are different devices, each holds the
+same private key") does not apply. The tool cannot tell which it is.
+`long_life` is a certificate valid for more than 3,653 days (ten years) by the dates inside it.
 
 ## The diagnosis (`scan`)
 
@@ -169,7 +209,9 @@ again every 10 seconds. IPv6 is blocked outright for the tool's user.
 - **No ranges and no discovery.** The tool connects only to the names and ports in your file. This is a choice, not a missing feature.
 - **STARTTLS.** The input accepts `smtp`, `imap`, `pop3`, `ftp`, `ldap`, `xmpp`, `postgres`, `mysql`, `lmtp`, `sieve` and `nntp`, because OpenSSL can speak them. The tests
   read only a few of these against a test system (a mail server and a directory server). The others were not tried.
-- **SSH ports (`22/ssh`)** get an outside read of the key exchange the server offers. They get no diagnosis.
+- **SSH ports (`22/ssh`)** get an outside read of the key exchange the server offers, the software it announces and, for a classical one, a lead. They get no diagnosis.
+- **`common` in a list.** `ports: [common, 22/ssh]` reads the twelve common ports with the short connect test, and a common port that is closed is left out of the
+  report. A port you write out is a listed port, so a closed one is shown.
 - **The default model is `claude-sonnet-5-5`.** The price table in `src/ks/models.py` is a list of prices at one date. An unknown model is priced as the dearer
   one, so the cost limit is not under-counted. The cost in the report is an estimate, not your invoice. Check the table before you rely on the limit.
 

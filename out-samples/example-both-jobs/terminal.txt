@@ -1,11 +1,12 @@
 This is an example made by hand to show every group of both maps. No system was
 read. The names end in .example and the evidence lines are made up.
 
-12 ports on 7 systems. 3 use post-quantum key exchange today. 4 need one
-setting. 2 need an update first. 1 cannot. 1 is classical, cause not read. 1
-could not be read.
+18 ports on 9 systems. 3 use post-quantum key exchange today. 4 need one
+setting. 2 need an update first. 1 cannot. 3 are classical, cause not read. For
+2 of them the outside read names what stands in the way. 5 could not be read: 3
+closed, 2 gave no answer.
 
-7 certificates on 11 ports. 1 has already ended, the first on 1 Dec 2026
+7 certificates on 12 ports. 1 has already ended, the first on 1 Dec 2026
 (vpn-gw.example). 1 ends within 30 days, the first on 14 Dec 2026
 (mail-01.example). 1 has a renewal that is set up but not working. 2 have no
 renewal automation. 1 renews itself. 1 was not read. From 15 March 2027 a new
@@ -15,7 +16,7 @@ certificates from another machine leaves nothing on the system for this tool to
 find. Check this list against your certificate tool's own.
 
 Key exchange: A setting is enough 4, Needs an update first 2, Cannot on this
-    system 1, Classical, cause not read 1, Could not be read 1, Post-quantum now
+    system 1, Classical, cause not read 3, Could not be read 5, Post-quantum now
     3
 Certificates: Expired 1, Ends within 30 days 1, Renewal set up, not working 1,
     No renewal automation found 2, Renewal not read 1, Renews itself 1
@@ -43,8 +44,12 @@ CANNOT ON THIS SYSTEM (1)
       CRM appliance firmware 4.2
       No release does it. Needs a TLS front.
 
-CLASSICAL, CAUSE NOT READ (1)
+CLASSICAL, CAUSE NOT READ (3)
+  mail-01.example  ports 22/ssh
+      Lead: a setting may be enough (announces OpenSSH 8.6).
   files-01.example  ports 443
+      Needs TLS 1.3 first (answers with TLS 1.2). No forward secrecy.
+  docs-02.example  ports 443
 
 COULD NOT BE READ (1)
   web-01.example  ports 4443
@@ -54,6 +59,9 @@ POST-QUANTUM NOW (3)
       X25519MLKEM768
   docs-01.example  ports 443
       X25519MLKEM768
+
+NO LISTED PORT ANSWERED
+  backup-01.example: 2 closed, 1 gave no answer
 
 Green is measured from outside. Yellow, amber and red are the diagnosis: found
 by reading each system, not proven until the change is made and the port is read
@@ -81,13 +89,13 @@ RENEWAL SET UP, NOT WORKING (1)
 
 NO RENEWAL AUTOMATION FOUND (2)
   www.docs.example  ends 2 Feb 2027, 58 days left
-      served on: docs-01.example port 443
-      replaced: no automation found
-      Public. About 4 replacements a year from 15 Mar 2027. Name does not match.
+      served on: docs-01.example port 443; docs-02.example port 443
+      replaced: docs-01.example: no automation found; docs-02.example: not read
+      Public. Name does not match. Served by 2 systems.
   print-01.example  ends 10 Mar 2030, 1190 days left
       served on: print-01.example port 631
       replaced: no automation found
-      Self-signed. Lives 3650 days. SHA-1 signature.
+      Self-signed. Lives 18263 days. SHA-1 signature. Valid for 50 years.
 
 RENEWAL NOT READ (1)
   files.example  ends 2 Apr 2027, 117 days left

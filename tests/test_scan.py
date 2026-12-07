@@ -142,17 +142,19 @@ class SummaryTests(unittest.TestCase):
     def test_lab_summary(self):
         self.assertEqual(base()["summary"], "24 ports on 13 systems. 5 use post-quantum key exchange today. 10 need one setting. 8 need an update first. 1 cannot.")
 
-    def mini(self, states):
+    def mini(self, states, kinds=None):
         ports = [{"port": 443 + i, "proto": "tls", "state": st, "reason": None, "outside": None, "certificate": None, "diagnosis": None} for i, st in enumerate(states)]
+        for p, k in zip([p for p in ports if p["state"] == "unread"], kinds or []):
+            p["unread_kind"] = k
         rep = model.new_report("2026-12-06T10:00:00+00:00", "x", "y", "OpenSSL 3.5.0", [{"name": "a.test", "address": "a.test", "access": False, "product": None, "version": None, "ports": ports}])
         rep["counts"] = model.count_states(rep)
         return model.summary(rep)
 
     def test_clauses_only_when_true(self):
         self.assertEqual(self.mini(["pq"]), "1 port on 1 system. 1 uses post-quantum key exchange today.")
-        s = self.mini(["pq", "classical", "unread", "unread"])
+        s = self.mini(["pq", "classical", "unread", "unread"], ["closed", "closed"])
         self.assertIn("1 is classical, cause not read.", s)
-        self.assertIn("2 could not be read.", s)
+        self.assertIn("2 could not be read: closed.", s)
         self.assertNotIn("one setting", s)
 
     def test_the_first_paragraph_says_nothing_about_certificates(self):
@@ -256,6 +258,9 @@ class ReaderTests(unittest.TestCase):
         rec = readpass.read_system(sysm, timeout=5)
         self.assertEqual(rec["ports"][0]["state"], "unread")
         self.assertIn("refused", rec["ports"][0]["reason"])
+        self.assertEqual(rec["ports"][0]["unread_kind"], "closed")      # a real refused connection to a port this test closed
+        sysm = inputs.System("127.0.0.1", None, [{"port": port, "proto": "ssh", "listed": True}], None)
+        self.assertEqual(readpass.read_system(sysm, timeout=5)["ports"][0]["unread_kind"], "closed")
 
     def test_non_tls_port_is_unread(self):
         import socket
@@ -284,6 +289,54 @@ class ReaderTests(unittest.TestCase):
         p = rec["ports"][0]
         self.assertEqual(p["state"], "unread")
         self.assertTrue(p["reason"])
+        self.assertEqual(p["unread_kind"], "not_tls")
+
+    def test_a_port_that_answers_nothing_is_silent_and_one_that_is_not_ssh_is_not_ssh(self):
+        import socket
+        import threading
+        srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(5); port = srv.getsockname()[1]
+        stop, held = [], []
+
+        def serve():
+            srv.settimeout(0.2)
+            while not stop:
+                try:
+                    c, _ = srv.accept()
+                except OSError:
+                    continue
+                held.append(c)       # accepts, says nothing, keeps the connection open
+        t = threading.Thread(target=serve, daemon=True); t.start()
+        try:
+            rec = readpass.read_system(inputs.System("127.0.0.1", None, [{"port": port, "proto": "tls", "listed": True}], None), timeout=2)
+        finally:
+            stop.append(1); srv.close()
+            for c in held:
+                c.close()
+        p = rec["ports"][0]
+        self.assertEqual((p["state"], p["unread_kind"], p["reason"]), ("unread", "silent", "no answer within 2 seconds"))
+        srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(5); port = srv.getsockname()[1]
+        stop2 = []
+
+        def serve2():
+            srv.settimeout(0.2)
+            while not stop2:
+                try:
+                    c, _ = srv.accept()
+                except OSError:
+                    continue
+                try:
+                    c.sendall(b"this is not an SSH server\r\n")
+                    c.close()
+                except OSError:
+                    pass
+        t = threading.Thread(target=serve2, daemon=True); t.start()
+        try:
+            rec = readpass.read_system(inputs.System("127.0.0.1", None, [{"port": port, "proto": "ssh", "listed": True}], None), timeout=5)
+        finally:
+            stop2.append(1); srv.close()
+        p = rec["ports"][0]
+        self.assertEqual((p["state"], p["unread_kind"]), ("unread", "not_ssh"))
+        self.assertEqual(p["reason"], "the port opened and gave no SSH answer")
 
 
 # ------------------------------------------------------------------------------------------------ certificates

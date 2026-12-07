@@ -9,9 +9,9 @@ import datetime
 import os
 import re
 
-from . import certread
+from . import certread, pqread, sshlead
 
-TOOL = "keysplice-scan 0.3"
+TOOL = "keysplice-scan 0.4"
 
 # the order of the groups on the map: what to do first, then what is already done
 MAP_ORDER = ["setting", "update", "cannot", "classical", "unread", "pq"]
@@ -36,6 +36,22 @@ CERT_LEGEND = ("The end dates are measured from outside. How each certificate is
                "not proven until the next renewal is seen.")
 MANUAL_LIMIT = ("A central tool that pushes certificates from another machine leaves nothing on the system for this tool to find. "
                 "Check this list against your certificate tool's own.")
+
+# what the outside read says about a port without being a state or a lead (report.json `outside.notes`: key, words, long)
+NOTE_WORDS = {"tls12_only": "Answers with TLS 1.2.", "no_forward_secrecy": "No forward secrecy."}
+NOTE_LONG = {"tls12_only": ("The server chose TLS 1.2 when TLS 1.3 was offered. Post-quantum key exchange exists only in TLS 1.3 (RFC 9851), "
+                            "so no setting of the key exchange groups can switch this port: it needs TLS 1.3 first."),
+             "no_forward_secrecy": ("The session key is sent under the certificate's RSA key. Traffic recorded today can be read by whoever later holds that key, "
+                                    "with or without a quantum computer.")}
+NOTE_MAP = {"tls12_only": "Needs TLS 1.3 first (answers with TLS 1.2)"}   # the words on map 1; a note with no entry here shows its own words
+
+# a port that could not be read has one of these kinds (report.json `unread_kind`); the words are (one, many)
+KIND_ORDER = pqread.UNREAD_KINDS
+KIND_WORDS = {"closed": ("closed", "closed"), "silent": ("gave no answer", "gave no answer"), "no_name": ("did not resolve", "did not resolve"),
+              "not_tls": ("does not speak TLS", "do not speak TLS"), "not_ssh": ("gave no SSH answer", "gave no SSH answer"), "other": ("other", "other")}
+CLOSED_LINE = "Closed (the connection was refused)"
+NO_ANSWER_TITLE = "No listed port answered"
+LEAD_STANDING = sshlead.NOT_A_READING
 
 STOPS_TABLE = [
     ("1. Read", "Every listed port is read from outside: post-quantum or classical, TLS version, certificate end date.", "The list of systems", True),
@@ -142,6 +158,146 @@ def count_states(report):
     return c
 
 
+# ---------------------------------------------------------------------------------------------- ports that could not be read
+def kind_from_reason(reason):
+    """The kind of an `unread` port from a report written before 0.4, which has no `unread_kind`: from the sentence 0.3 wrote. Anything not known is `other`."""
+    r = (reason or "").lower()
+    if "refused" in r:
+        return "closed"
+    if "does not resolve" in r:
+        return "no_name"
+    if r.startswith("no answer within"):
+        return "silent"
+    if "does not speak tls" in r:
+        return "not_tls"
+    if "does not speak ssh" in r:   # the sentence of 0.3; a report of 0.4 has `unread_kind`
+        return "not_ssh"
+    return "other"
+
+
+def port_unread_kind(p):
+    return p.get("unread_kind") or kind_from_reason(p.get("reason"))
+
+
+def kind_words(kind, n):
+    one, many = KIND_WORDS[kind]
+    return one if n == 1 else many
+
+
+def kind_counts(ports):
+    """[(kind, n)] of the unread ports, the most first (ties in the order of KIND_ORDER)."""
+    c = {}
+    for p in ports:
+        if p["state"] == "unread":
+            k = port_unread_kind(p)
+            c[k] = c.get(k, 0) + 1
+    return sorted(c.items(), key=lambda kv: (-kv[1], KIND_ORDER.index(kv[0])))
+
+
+def kind_text(counts):
+    """'12 gave no answer, 1 closed'"""
+    return ", ".join(f"{n} {kind_words(k, n)}" for k, n in counts)
+
+
+def no_answer(s):
+    """A system on which no listed port answered: it has port records and every one is `unread`."""
+    return bool(s["ports"]) and all(p["state"] == "unread" for p in s["ports"])
+
+
+def hidden(s, p):
+    """A port with no mark on the map and no paragraph of its own: a closed port, and every port of a system on which no listed port answered."""
+    return p["state"] == "unread" and (port_unread_kind(p) == "closed" or no_answer(s))
+
+
+def shown_ports(s):
+    return [p for p in s["ports"] if not hidden(s, p)]
+
+
+def no_answer_block(report):
+    """Under map 1: [{system, anchor, counts, text}], one per system on which no listed port answered."""
+    out = []
+    for s in report["systems"]:
+        if no_answer(s):
+            counts = kind_counts(s["ports"])
+            out.append({"system": s["name"], "anchor": anchor(s["name"]), "counts": counts, "text": kind_text(counts)})
+    return out
+
+
+def unread_view(s):
+    """The ports of one system that did not answer, for its details: (closed ports, [(reason, [ports])]). Ports of one reason share one paragraph."""
+    closed = [p for p in s["ports"] if p["state"] == "unread" and port_unread_kind(p) == "closed"]
+    groups = {}
+    for p in s["ports"]:
+        if p["state"] == "unread" and port_unread_kind(p) != "closed":
+            groups.setdefault(p.get("reason") or "could not be read", []).append(p)
+    return closed, list(groups.items())
+
+
+def unread_sentence(reason, ports):
+    """'No answer within 20 seconds: 443, 8443, 9443.'"""
+    r = str(reason).strip().rstrip(".")
+    return f"{r[:1].upper()}{r[1:]}: {', '.join(port_label(p) for p in ports)}."
+
+
+def closed_sentence(ports):
+    return f"{CLOSED_LINE}: {', '.join(port_label(p) for p in ports)}."
+
+
+def first_command(p):
+    """The one command that repeats the first reading of a port by hand."""
+    o = p.get("outside") or {}
+    return o.get("repeat_classical") or o.get("repeat")
+
+
+def notes_of(classical):
+    """The notes of a port that is not post-quantum, from its classical-only session: `tls12_only` (TLS 1.2 or older) and `no_forward_secrecy` (RSA key exchange)."""
+    c = classical or {}
+    if not c.get("session"):
+        return []
+    keys = (["tls12_only"] if c.get("tls") in pqread.OLD_TLS else []) + (["no_forward_secrecy"] if c.get("kx") == "RSA" else [])
+    return [{"key": k, "words": NOTE_WORDS[k], "long": NOTE_LONG[k]} for k in keys]
+
+
+def port_paragraphs(p):
+    """The paragraphs of the details of one port that come from the outside read and are not a state: its notes (one paragraph), and for a classical SSH port its
+    lead (the sentence, then the standing sentence, the source and the day the table was read, in one paragraph) or, with no lead, what the server announces
+    in one of two sentences (the tool has no release table for it; it names a product of the table with no version to read) and no sentence otherwise."""
+    o = p.get("outside") or {}
+    out = []
+    notes = [f"{n['words']} {n['long']}" if n.get("long") else n["words"] for n in o.get("notes") or []]
+    if notes:
+        out.append(" ".join(notes))
+    if p.get("proto") == "ssh" and p["state"] != "pq":
+        lead = o.get("lead")
+        if lead:
+            out.append(f"{lead['long']} {LEAD_STANDING} Source: {lead['source']}. Table read on {day(lead['table_read_on'])}.")
+        elif sshlead.no_lead_sentence(o.get("ssh_software")):
+            out.append(sshlead.no_lead_sentence(o.get("ssh_software")))
+    return out
+
+
+def ssh_lines(p):
+    """The two lines of the details of an SSH port that keep what the server says: [(label, value)]."""
+    o = p.get("outside") or {}
+    offered = o.get("ssh_kex_offered")
+    return [("Server software, as it announces itself", o.get("ssh_software") or "not announced"),
+            ("Key exchange methods the server offers", ", ".join(offered) if offered else "not read")]
+
+
+def attempt_words(a):
+    """One attempt of the outside read in a line. With no group, the key exchange and the cipher are shown when they were read. An attempt with no known reason shows no empty words."""
+    if not a:
+        return "not tried"
+    if a.get("session"):
+        bits = [a.get("tls")]
+        if a.get("group"):
+            bits.append(a["group"])
+        else:
+            bits += [f"{a['kx']} key exchange" if a.get("kx") else None, a.get("cipher")]
+        return "a session was made (" + ", ".join(x for x in bits if x) + ")"
+    return f"no session ({a['error']})" if a.get("error") else "no session"
+
+
 def cert_words(state, soon=SOON_DAYS):
     return CERT_WORDS[state].format(n=soon)
 
@@ -199,9 +355,20 @@ def summary(report):
         out.append(f"{c['cannot']} cannot.")
     if c["classical"]:
         out.append(f"{c['classical']} {plural(c['classical'], 'is', 'are')} classical, cause not read.")
+        named = sum(1 for _s, p in all_ports(report) if p["state"] == "classical" and names_the_cause(p))
+        if named:
+            out.append(f"For {named} of them the outside read names what stands in the way.")
     if c["unread"]:
-        out.append(f"{c['unread']} could not be read.")
+        counts = kind_counts([p for _s, p in all_ports(report)])
+        what = kind_words(counts[0][0], counts[0][1]) if len(counts) == 1 else kind_text(counts)
+        out.append(f"{c['unread']} could not be read: {what}.")
     return " ".join(out)
+
+
+def names_the_cause(p):
+    """A classical port for which the outside read names what stands in the way: it has a lead, or the note `tls12_only`."""
+    o = p.get("outside") or {}
+    return bool(o.get("lead")) or any(n.get("key") == "tls12_only" for n in o.get("notes") or [])
 
 
 def cert_ports(report):
@@ -293,7 +460,7 @@ def map_groups(report):
     for st in MAP_ORDER:
         rows, n = [], 0
         for s in report["systems"]:
-            ps = [p for p in s["ports"] if p["state"] == st]
+            ps = [p for p in s["ports"] if p["state"] == st and not hidden(s, p)]
             if not ps:
                 continue
             n += len(ps)
@@ -317,6 +484,26 @@ def row_product(ps):
     return ", ".join(out)
 
 
+def port_extras(p):
+    """What the outside read adds about one port, for the 'what it takes' column: its notes, then its lead."""
+    o = p.get("outside") or {}
+    out = [NOTE_MAP.get(n["key"]) or n["words"] for n in o.get("notes") or []]
+    if o.get("lead"):
+        out.append(o["lead"]["words"])
+    return " ".join(sentence(x) for x in out)
+
+
+def extras_text(ps):
+    """The notes and leads of the ports of one row. The same words on every port of the row are said once; otherwise each is said with its port."""
+    segs = [(p, port_extras(p)) for p in ps]
+    segs = [(p, t) for p, t in segs if t]
+    if not segs:
+        return ""
+    if len(ps) == 1 or (len(segs) == len(ps) and len({t for _p, t in segs}) == 1):
+        return segs[0][1]
+    return " ".join(f"{port_label(p)}: {t}" for p, t in segs)
+
+
 def row_takes(state, ps):
     if state == "pq":
         gs = []
@@ -325,16 +512,15 @@ def row_takes(state, ps):
             if g and g not in gs:
                 gs.append(g)
         return fit(", ".join(gs))
+    base = ""
     if state in FINDING_STATES:
         ts = []
         for p in ps:
             t = (p.get("diagnosis") or {}).get("takes") or ""
             if t not in ts:
                 ts.append(t)
-        if len(ts) == 1:
-            return ts[0]
-        return "Different fixes by port. See the details."
-    return ""
+        base = ts[0] if len(ts) == 1 else "Different fixes by port. See the details."
+    return " ".join(x for x in (base, extras_text(ps)) if x)
 
 
 def days_text(n):
@@ -438,7 +624,7 @@ def refresh_certificates(report):
     for c in report.get("certificates", []):
         c["served_on"] = [{"system": s["name"], "ports": [p["port"] for p in s["ports"] if p.get("certificate") == c["sha256"]]}
                           for s in report["systems"] if any(p.get("certificate") == c["sha256"] for p in s["ports"])]
-        c["flags"] = [{"key": k, "words": certread.FLAG_WORDS[k], "long": certread.FLAG_LONG[k]} for k in certread.flags_of(c)]
+        c["flags"] = [{"key": k, "words": certread.flag_words(k, c), "long": certread.flag_long(k, c)} for k in certread.flags_of(c)]
         c["schedule"] = certread.schedule_for(c, report["read_at"])
         r = c.setdefault("renewal", {})
         have = {e["system"]: e for e in r.get("by_system", [])}
@@ -458,6 +644,9 @@ def finalize(report):
                     d["product"], d["version"] = split_serves(d["serves"])
                 d["takes"] = build_takes(d)
         s["product"], s["version"] = system_product(s)
+        for p in s["ports"]:
+            if p["state"] == "unread" and not p.get("unread_kind"):
+                p["unread_kind"] = kind_from_reason(p.get("reason"))   # a report written before 0.4: the kind from the sentence 0.3 wrote
     report.setdefault("soon_days", SOON_DAYS)
     report.setdefault("certificates", [])
     refresh_certificates(report)

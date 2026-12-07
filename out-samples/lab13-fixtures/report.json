@@ -2,7 +2,7 @@
  "tool": "keysplice-scan 0.3",
  "read_at": "2026-12-06T11:20:00.504631+00:00",
  "ended_at": "2026-12-06T11:20:00.504631+00:00",
- "from": "recorded runs of a lab of stand-in systems",
+ "from": "recorded runs of a lab of stand-in systems (recorded with keysplice-scan 0.3, shown again with 0.4)",
  "input": "13 lab cases (the evidence was recorded before the read-only list existed: some of its commands would not pass it now)",
  "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
  "soon_days": 30,
@@ -3394,6 +3394,6 @@
   "trust_file": null,
   "connections_per_tls_port": 2,
   "connections_per_ssh_port": 4,
-  "note": "These are test fixtures: the outside reads are the lab's own readings before each run, the diagnoses are built from the answer key and the recorded claims, and every certificate is `manual` because every lab certificate was placed by hand. The lines under the renewal commands say that nothing was run."
+  "note": "These are test fixtures: the outside reads are the lab's own readings before each run, the diagnoses are built from the answer key and the recorded claims, and every certificate is `manual` because every lab certificate was placed by hand. The lines under the renewal commands say that nothing was run. This file was shown again by the report command of 0.4. Nothing was read again: it holds none of what 0.4 adds to a reading."
  }
 }

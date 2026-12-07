@@ -1,5 +1,5 @@
 {
- "tool": "keysplice-scan 0.3",
+ "tool": "keysplice-scan 0.4",
  "read_at": "2026-12-06T10:00:00+00:00",
  "ended_at": "2026-12-06T10:06:00+00:00",
  "from": "example (made by hand, nothing was read)",
@@ -11,8 +11,8 @@
   "setting": 4,
   "update": 2,
   "cannot": 1,
-  "classical": 1,
-  "unread": 1
+  "classical": 3,
+  "unread": 5
  },
  "counts_certificates": {
   "expired": 1,
@@ -22,8 +22,8 @@
   "unread": 1,
   "auto": 1
  },
- "summary": "12 ports on 7 systems. 3 use post-quantum key exchange today. 4 need one setting. 2 need an update first. 1 cannot. 1 is classical, cause not read. 1 could not be read.",
- "summary_certificates": "7 certificates on 11 ports. 1 has already ended, the first on 1 Dec 2026 (vpn-gw.example). 1 ends within 30 days, the first on 14 Dec 2026 (mail-01.example). 1 has a renewal that is set up but not working. 2 have no renewal automation. 1 renews itself. 1 was not read. From 15 March 2027 a new public certificate lives at most 100 days: the 2 public ones without automation will each need about 4 replacements a year by hand. A central tool that pushes certificates from another machine leaves nothing on the system for this tool to find. Check this list against your certificate tool's own.",
+ "summary": "18 ports on 9 systems. 3 use post-quantum key exchange today. 4 need one setting. 2 need an update first. 1 cannot. 3 are classical, cause not read. For 2 of them the outside read names what stands in the way. 5 could not be read: 3 closed, 2 gave no answer.",
+ "summary_certificates": "7 certificates on 12 ports. 1 has already ended, the first on 1 Dec 2026 (vpn-gw.example). 1 ends within 30 days, the first on 14 Dec 2026 (mail-01.example). 1 has a renewal that is set up but not working. 2 have no renewal automation. 1 renews itself. 1 was not read. From 15 March 2027 a new public certificate lives at most 100 days: the 2 public ones without automation will each need about 4 replacements a year by hand. A central tool that pushes certificates from another machine leaves nothing on the system for this tool to find. Check this list against your certificate tool's own.",
  "systems": [
   {
    "name": "web-01.example",
@@ -103,19 +103,19 @@
      "port": 4443,
      "proto": "tls",
      "state": "unread",
-     "reason": "the connection was refused (nothing listens on this port)",
+     "reason": "no answer within 20 seconds",
      "outside": {
       "hybrid_only": {
        "session": false,
        "group": null,
        "tls": null,
-       "error": "connection refused"
+       "error": "no answer within 20 seconds"
       },
       "classical_only": {
        "session": false,
        "group": null,
        "tls": null,
-       "error": "connection refused"
+       "error": "no answer within 20 seconds"
       },
       "group": null,
       "tls": null,
@@ -124,7 +124,36 @@
       "read_at": "2026-12-06T10:00:00+00:00"
      },
      "certificate": null,
-     "diagnosis": null
+     "diagnosis": null,
+     "unread_kind": "silent"
+    },
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "unread",
+     "reason": "the connection was refused (nothing listens on this port)",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "the connection was refused (nothing listens on this port)"
+      },
+      "classical_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "the connection was refused (nothing listens on this port)"
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "openssl s_client -connect web-01.example:8443 -servername web-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect web-01.example:8443 -servername web-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00"
+     },
+     "certificate": null,
+     "diagnosis": null,
+     "unread_kind": "closed"
     }
    ]
   },
@@ -371,6 +400,55 @@
      },
      "certificate": "620168559e6ab4bf7bb0b32ae865910bfc7e9521f4b5d4642f11bda8478b1d24",
      "diagnosis": null
+    },
+    {
+     "port": 22,
+     "proto": "ssh",
+     "state": "classical",
+     "reason": "SSH ports are not diagnosed in this version",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "the server offers no post-quantum method"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "curve25519-sha256",
+       "tls": null,
+       "error": null
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "ssh -vv -p 22 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=none -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com nobody@mail-01.example true 2>&1 | grep -E 'remote software version|kex: algorithm|Unable to negotiate'",
+      "repeat_classical": null,
+      "read_at": "2026-12-06T21:35:31.980665+00:00",
+      "ssh_kex_offered": [
+       "curve25519-sha256",
+       "curve25519-sha256@libssh.org",
+       "ecdh-sha2-nistp256",
+       "ecdh-sha2-nistp384",
+       "ecdh-sha2-nistp521",
+       "diffie-hellman-group-exchange-sha256",
+       "diffie-hellman-group14-sha256",
+       "ext-info-s",
+       "kex-strict-s-v00@openssh.com"
+      ],
+      "ssh_software": "OpenSSH_8.6",
+      "ssh_host_key_sha256": null,
+      "classical_clients_connect": true,
+      "lead": {
+       "kind": "setting",
+       "words": "Lead: a setting may be enough (announces OpenSSH 8.6)",
+       "long": "The server announces OpenSSH 8.6. This release has a post-quantum key exchange that is not offered by default: adding it to KexAlgorithms may be enough.",
+       "basis": "ssh banner",
+       "source": "https://www.openssh.org/releasenotes.html",
+       "table_read_on": "2026-12-06"
+      }
+     },
+     "certificate": null,
+     "diagnosis": null
     }
    ]
   },
@@ -612,23 +690,39 @@
      "reason": "no diagnosis ran: no read-only login was given for this system",
      "outside": {
       "hybrid_only": {
-       "session": false,
+       "session": true,
        "group": null,
-       "tls": null,
-       "error": "alert handshake failure"
+       "tls": "TLSv1.2",
+       "error": null,
+       "cipher": "AES256-GCM-SHA384",
+       "kx": "RSA"
       },
       "classical_only": {
        "session": true,
-       "group": "X25519",
-       "tls": "TLSv1.3",
-       "error": null
+       "group": null,
+       "tls": "TLSv1.2",
+       "error": null,
+       "cipher": "AES256-GCM-SHA384",
+       "kx": "RSA"
       },
       "group": null,
-      "tls": "TLSv1.3",
+      "tls": "TLSv1.2",
       "repeat": "openssl s_client -connect files-01.example:443 -servername files-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
       "repeat_classical": "openssl s_client -connect files-01.example:443 -servername files-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
       "read_at": "2026-12-06T10:00:00+00:00",
-      "classical_clients_connect": true
+      "classical_clients_connect": true,
+      "notes": [
+       {
+        "key": "tls12_only",
+        "words": "Answers with TLS 1.2.",
+        "long": "The server chose TLS 1.2 when TLS 1.3 was offered. Post-quantum key exchange exists only in TLS 1.3 (RFC 9851), so no setting of the key exchange groups can switch this port: it needs TLS 1.3 first."
+       },
+       {
+        "key": "no_forward_secrecy",
+        "words": "No forward secrecy.",
+        "long": "The session key is sent under the certificate's RSA key. Traffic recorded today can be read by whoever later holds that key, with or without a quantum computer."
+       }
+      ]
      },
      "certificate": "cafdd46cb1c0cc8862b70ac7a6655d048f2188f1d77e81c9b444b9f56a3e2440",
      "diagnosis": null
@@ -679,6 +773,146 @@
      },
      "certificate": "37400a9811d758820c4c8e5a8a406be4d01ff1bf4374f7a53f810a4932b5a983",
      "diagnosis": null
+    }
+   ]
+  },
+  {
+   "name": "docs-02.example",
+   "address": "docs-02.example",
+   "access": false,
+   "product": null,
+   "version": null,
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "not-asked",
+    "note": "no read-only login was given for this system"
+   },
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "classical",
+     "reason": "no diagnosis ran: no read-only login was given for this system",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "alert handshake failure"
+      },
+      "classical_only": {
+       "session": true,
+       "group": "X25519",
+       "tls": "TLSv1.3",
+       "error": null
+      },
+      "group": null,
+      "tls": "TLSv1.3",
+      "repeat": "openssl s_client -connect docs-02.example:443 -servername docs-02.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect docs-02.example:443 -servername docs-02.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00",
+      "classical_clients_connect": true
+     },
+     "certificate": "37400a9811d758820c4c8e5a8a406be4d01ff1bf4374f7a53f810a4932b5a983",
+     "diagnosis": null
+    }
+   ]
+  },
+  {
+   "name": "backup-01.example",
+   "address": "backup-01.example",
+   "access": false,
+   "product": null,
+   "version": null,
+   "diagnosis_run": {
+    "ran": false,
+    "end_reason": "not-asked",
+    "note": "no read-only login was given for this system"
+   },
+   "ports": [
+    {
+     "port": 443,
+     "proto": "tls",
+     "state": "unread",
+     "reason": "the connection was refused (nothing listens on this port)",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "the connection was refused (nothing listens on this port)"
+      },
+      "classical_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "the connection was refused (nothing listens on this port)"
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "openssl s_client -connect backup-01.example:443 -servername backup-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect backup-01.example:443 -servername backup-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00"
+     },
+     "certificate": null,
+     "diagnosis": null,
+     "unread_kind": "closed"
+    },
+    {
+     "port": 8443,
+     "proto": "tls",
+     "state": "unread",
+     "reason": "no answer within 20 seconds",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "no answer within 20 seconds"
+      },
+      "classical_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "no answer within 20 seconds"
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "openssl s_client -connect backup-01.example:8443 -servername backup-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      "repeat_classical": "openssl s_client -connect backup-01.example:8443 -servername backup-01.example -showcerts -groups X25519:P-256:P-384 </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00"
+     },
+     "certificate": null,
+     "diagnosis": null,
+     "unread_kind": "silent"
+    },
+    {
+     "port": 22,
+     "proto": "ssh",
+     "state": "unread",
+     "reason": "the connection was refused (nothing listens on this port)",
+     "outside": {
+      "hybrid_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "the connection was refused (nothing listens on this port)"
+      },
+      "classical_only": {
+       "session": false,
+       "group": null,
+       "tls": null,
+       "error": "the connection was refused (nothing listens on this port)"
+      },
+      "group": null,
+      "tls": null,
+      "repeat": "openssl s_client -connect backup-01.example:22 -servername backup-01.example -showcerts -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 -starttls ssh </dev/null",
+      "repeat_classical": "openssl s_client -connect backup-01.example:22 -servername backup-01.example -showcerts -groups X25519:P-256:P-384 -starttls ssh </dev/null",
+      "read_at": "2026-12-06T10:00:00+00:00"
+     },
+     "certificate": null,
+     "diagnosis": null,
+     "unread_kind": "closed"
     }
    ]
   }
@@ -1182,7 +1416,8 @@
    "days_left": 58,
    "lifetime_days": 90,
    "names": [
-    "www.docs.example"
+    "www.docs.example",
+    "docs-02.example"
    ],
    "name_checked": "docs-01.example",
    "name_matches": false,
@@ -1246,6 +1481,18 @@
        }
       ],
       "ran": true
+     },
+     {
+      "system": "docs-02.example",
+      "answer": "unread",
+      "reason": "no read-only login was given for this system",
+      "how": "not read",
+      "mechanism": null,
+      "starts_by": null,
+      "cert_file": null,
+      "applies_by": null,
+      "evidence": [],
+      "ran": false
      }
     ],
     "answer": "manual",
@@ -1296,13 +1543,19 @@
       "role": "looked"
      }
     ],
-    "how": "no automation found",
+    "how": "docs-01.example: no automation found; docs-02.example: not read",
     "means": "No renewal automation was found. A person has to put the next certificate on this system. The file is /srv/docs/tls/fullchain.pem. A reload makes the service use a new one.",
     "proven": false
    },
    "served_on": [
     {
      "system": "docs-01.example",
+     "ports": [
+      443
+     ]
+    },
+    {
+     "system": "docs-02.example",
      "ports": [
       443
      ]
@@ -1313,6 +1566,11 @@
      "key": "name_mismatch",
      "words": "Name does not match.",
      "long": "The name the tool connected with is not on the certificate."
+    },
+    {
+     "key": "shared",
+     "words": "Served by 2 systems.",
+     "long": "The same certificate is served at 2 names in your file. If these are different devices, each holds the same private key."
     }
    ],
    "schedule": {
@@ -1335,7 +1593,7 @@
     "sentence": "A new public certificate lives at most 200 days today, 100 days if issued from 15 March 2027 and 47 days if issued from 15 March 2029. That is about 2, 4 and 8 replacements a year."
    },
    "state": "manual",
-   "means": "Public. About 4 replacements a year from 15 Mar 2027. Name does not match."
+   "means": "Public. Name does not match. Served by 2 systems."
   },
   {
    "sha256": "b59cb7569e542504c4f2cdf7b06605ac3813a8eadd890d01639803e12e4a2b69",
@@ -1590,10 +1848,10 @@
    "subject": "CN=print-01.example",
    "issuer": "CN=print-01.example",
    "serial": "ebb1d7f8d2be54c3ef26",
-   "not_before": "2020-03-12T10:00:00+00:00",
+   "not_before": "1980-03-09T10:00:00+00:00",
    "not_after": "2030-03-10T10:00:00+00:00",
    "days_left": 1190,
-   "lifetime_days": 3650,
+   "lifetime_days": 18263,
    "names": [
     "print-01.example"
    ],
@@ -1726,16 +1984,21 @@
      "key": "sha1",
      "words": "SHA-1 signature.",
      "long": "The signature uses SHA-1."
+    },
+    {
+     "key": "long_life",
+     "words": "Valid for 50 years.",
+     "long": "The certificate is valid for 50 years. Its end date will never prompt a new key."
     }
    ],
    "schedule": {
     "kind": "own",
     "source": null,
-    "lifetime_days": 3650,
-    "sentence": "Your own rules set the lifetime. This one lives 3650 days."
+    "lifetime_days": 18263,
+    "sentence": "Your own rules set the lifetime. This one lives 18263 days."
    },
    "state": "manual",
-   "means": "Self-signed. Lives 3650 days. SHA-1 signature."
+   "means": "Self-signed. Lives 18263 days. SHA-1 signature. Valid for 50 years."
   }
  ],
  "how_read": {

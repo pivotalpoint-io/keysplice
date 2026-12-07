@@ -5,7 +5,8 @@
 
 What is checked (test A items 4, 5, 6 and the first-screen items of B):
   * report.json fits schema/report.schema.json and the rules the schema cannot say (counts, summaries, certificate states);
-  * the group count in every heading of map 1 equals the number of port marks under it, and the groups add up to the number in the first summary;
+  * the group count in every heading of map 1 equals the number of port marks under it, and the marks plus the ports that get none (closed ports, and every
+    port of a system on which no listed port answered) add up to the number in the first summary;
   * the group count in every heading of map 2 equals the number of certificate rows under it, and the groups add up to the number of certificates;
   * the count strip says the same numbers as both maps and both summaries; a group with no rows is not printed;
   * both summary paragraphs are in report.json, report.html, report.md and in the terminal text (given as a file);
@@ -130,12 +131,17 @@ def group_problems(report, html_text):
     out = []
     # ---- map 1: key exchange
     total_marks = 0
-    expect = model.count_states(report)
+    expect = model.count_states(report)         # every port: the summary and the count strip say these numbers
+    shown = {k: 0 for k in model.STATES}        # the ports that have a mark on map 1: not a closed port, not a port of a system on which no listed port answered
+    for s, port in model.all_ports(report):
+        if not model.hidden(s, port):
+            shown[port["state"]] += 1
+    n_hidden = sum(expect.values()) - sum(shown.values())
     for st in model.STATES:
         g = p.groups.get(st)
-        if expect[st] == 0:
+        if shown[st] == 0:
             if g is not None:
-                out.append(f"group {st} has no ports and is printed")
+                out.append(f"group {st} has no port with a mark and is printed")
             continue
         if g is None:
             out.append(f"group {st} is missing from map 1")
@@ -143,14 +149,14 @@ def group_problems(report, html_text):
         total_marks += len(g["marks"])
         if g["heading"] != len(g["marks"]):
             out.append(f"group {st}: heading says {g['heading']}, {len(g['marks'])} port marks under it")
-        if len(g["marks"]) != expect[st]:
-            out.append(f"group {st}: {len(g['marks'])} marks, the port list has {expect[st]}")
+        if len(g["marks"]) != shown[st]:
+            out.append(f"group {st}: {len(g['marks'])} marks, the port list has {shown[st]} ports that get a mark")
     m = re.match(r"(\d+) ports? on", report["summary"])
-    if not m or int(m.group(1)) != total_marks:
-        out.append(f"the summary says {m.group(1) if m else '?'} ports, map 1 has {total_marks} marks")
+    if not m or int(m.group(1)) != total_marks + n_hidden:
+        out.append(f"the summary says {m.group(1) if m else '?'} ports, map 1 has {total_marks} marks and {n_hidden} ports without one")
     order = [st for st in p.groups if not st.startswith("cert-")]
-    if order != [x for x in model.MAP_ORDER if expect[x]]:
-        out.append(f"map 1 group order is {order}, expected {[x for x in model.MAP_ORDER if expect[x]]}")
+    if order != [x for x in model.MAP_ORDER if shown[x]]:
+        out.append(f"map 1 group order is {order}, expected {[x for x in model.MAP_ORDER if shown[x]]}")
     # ---- map 2: certificates
     cexp = model.count_cert_states(report)
     total_rows = 0
